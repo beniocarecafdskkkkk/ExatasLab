@@ -112,7 +112,7 @@
       <div class="ex4-secondary">${card({id:'progresso4',title:'Ver meu progresso',detail:'Evolução, revisão e backup do que já aprendeu',icon:'📊'})}</div>`;
   }
   function search(){
-    const q=norm(searchTerm),legacy=TOPICS.filter(t=>norm([t.title,t.short,t.level].join(' ')).includes(q))
+    const q=norm(searchTerm),legacy=TOPICS.filter(t=>norm([t.title,t.short,t.level,t.intuition,...(t.theory||[]).map(section=>section.title+' '+section.body),...(t.formulas||[]).flat(),...(t.examples||[]).map(example=>example.title+' '+example.problem)].join(' ')).includes(q))
       .map(t=>({id:t.id,title:t.title,detail:t.short,icon:t.icon}));
     const extra=extraModules().filter(m=>norm([m.title,m.context,m.area,m.level].join(' ')).includes(q))
       .map(m=>({extra:m.id,title:m.title,detail:`${m.area} · ${m.level}`,icon:m.icon}));
@@ -150,6 +150,9 @@
   const oldNavigate=navigate;
   navigate=function(id){
     if(routeSet.has(id)&&id!=='inicio'){
+      // Usa a rota antiga uma vez para interromper corretamente o cronômetro
+      // caso a pessoa saia de uma partida em andamento.
+      if(currentView==='desafios')oldNavigate('inicio');
       currentView=id;searchTerm='';if($('searchInput'))$('searchInput').value='';
       renderApp();window.scrollTo({top:0,behavior:'smooth'});$('view')?.focus({preventScroll:true});return;
     }
