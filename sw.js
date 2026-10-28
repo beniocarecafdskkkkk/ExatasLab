@@ -1,5 +1,5 @@
-const CACHE_NAME = "exataslab-pwa-v2";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
+const CACHE_NAME = "exataslab-pwa-v3-leituras";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./reading-evolution.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));
   self.skipWaiting();
