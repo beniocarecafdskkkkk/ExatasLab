@@ -126,6 +126,13 @@
   .el-references a{word-break:break-word;text-decoration:underline;text-underline-offset:3px}
   .el-bibliography .study-body{line-height:1.8}
   .question .options .option .katex,.el-practice-options .option .katex{max-width:100%;overflow-x:auto;overflow-y:hidden}
+  /* Área de respiro para fórmulas, índices e texto em blocos de revisão. */
+  .el-review,.el-error-item,.el-error-answer,.el-error-item .problem,.study-body,.question,.example,.answer-box{min-width:0}
+  .el-error-item .problem,.el-error-answer,.question h4,.example .problem,.answer-box{padding-left:max(16px,1.1em);padding-right:max(16px,1.1em);overflow-wrap:break-word}
+  .el-error-item .problem,.el-error-answer,.study-body,.question,.example,.answer-box{overflow-x:auto}
+  .el-error-item .katex-display,.el-error-answer .katex-display,.question .katex-display,.example .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:8px 12px;margin:10px 0}
+  .el-error-item .katex,.el-error-answer .katex,.study-body .katex,.question .katex{line-height:1.45}
+  @media(max-width:620px){.el-error-item .problem,.el-error-answer{padding-left:14px;padding-right:14px}}
   @media(max-width:650px){.el-question-skill{align-items:flex-start}.el-bibliography{min-width:0}}
 </style>
 </head>
