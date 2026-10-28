@@ -14,14 +14,19 @@ self.addEventListener("fetch",event=>{
   // HTML e scripts: conferir a rede primeiro evita exibir uma versão antiga após git pull.
   const updateFirst=request.mode==="navigate"||/\.(?:js|css|webmanifest)$/i.test(url.pathname);
   if(updateFirst){
-    event.respondWith(fetch(request).then(response=>{
-      if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.put(request.mode==="navigate"?"./index.html":request,copy)));}
-      return response;
-    }).catch(async()=>await caches.match(request.mode==="navigate"?"./index.html":request)||Response.error()));
+    event.respondWith((async()=>{
+      try{
+        const response=await fetch(request);
+        if(response.ok){const copy=response.clone();await caches.open(CACHE_NAME).then(cache=>cache.put(request.mode==="navigate"?"./index.html":request,copy));}
+        return response;
+      }catch{return await caches.match(request.mode==="navigate"?"./index.html":request)||Response.error();}
+    })());
     return;
   }
-  event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-    if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)));}
+  event.respondWith((async()=>{
+    const cached=await caches.match(request);if(cached)return cached;
+    const response=await fetch(request);
+    if(response.ok){const copy=response.clone();await caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
     return response;
-  })));
+  })());
 });
