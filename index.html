@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#101827">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="ExatasLab: plataforma de estudo de Matemática e Física para Ensino Médio, ETEC, FATEC, ENEM e Fuvest.">
@@ -128,6 +130,15 @@
 </style>
 </head>
 <body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("PWA registrada"))
+      .catch(error => console.error("Erro na PWA:", error));
+  });
+}
+</script>
   <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
       <a class="brand" href="#inicio" data-topic="inicio" aria-label="ExatasLab, página inicial">
@@ -586,7 +597,6 @@
     const done=state.completed.includes(t.id),correct=topicCorrectCount(t),answered=topicAnsweredCount(t);
     return `<article class="track-card" tabindex="0" role="button" data-topic-card="${t.id}" aria-label="Abrir trilha ${escapeHTML(t.title)}"><div class="track-card-top"><span class="track-icon">${t.icon}</span><span class="area-tag ${t.area==='fis'?'physics':'math'}">${t.area==='fis'?'Física':'Matemática'}</span></div><h3>${escapeHTML(t.title)}</h3><p>${escapeHTML(t.short)}</p><div class="track-card-foot"><span>${done?'✓ Estudada':`${correct}/${t.quiz.length} questões certas`}</span><span class="mini-progress" aria-label="Questões corretas"><span style="width:${correct/t.quiz.length*100}%"></span></span></div></article>`;
   }
-
   function renderTopic(t){
     const done=state.completed.includes(t.id);
     const view=document.getElementById('view');
@@ -1186,8 +1196,7 @@
     renderMath();
   };
 
-  // Bibliografia em contexto; nenhuma questão reproduz item de prova.
-  const elBibliographyRenderTopic=renderTopic;
+  // Bibliografia em contexto; nenhuma questão reproduz item de prova.  const elBibliographyRenderTopic=renderTopic;
   renderTopic=function(t){
     elBibliographyRenderTopic(t);
     if(!Array.isArray(t.references)||!t.references.length)return;
