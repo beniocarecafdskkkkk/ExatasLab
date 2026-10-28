@@ -1421,7 +1421,7 @@ if ("serviceWorker" in navigator) {
       <div class="performance-actions"><button class="btn primary" data-action="backup-export">⬇ Exportar meu progresso</button><button class="btn" data-action="backup-import">⬆ Importar backup</button></div>
       <div class="performance-note"><strong>Atenção:</strong> importar substitui os dados de estudo atualmente salvos neste navegador. Faça uma exportação antes de importar outro backup. O JSON contém seu histórico de respostas; mantenha-o em local privado.</div>
       </section>
-      <section class="performance-section"><h2>Próxima etapa: aplicativo instalável</h2><p class="muted small">Esta versão permanece em um único arquivo HTML, pronta para abrir pelo Brave. Para instalação como PWA e uso offline completo, futuramente serão necessários arquivos de manifesto e cache, e uma origem HTTPS ou localhost.</p></section>
+      <section class="performance-section"><h2>Instalação PWA e estudo offline</h2><p class="muted small">O ExatasLab possui manifesto e cache dos arquivos principais. Para instalar e receber atualizações, abra por HTTPS ou localhost. As fórmulas usam KaTeX externo e ainda exigem recursos adicionais para funcionamento totalmente offline.</p></section>
       <footer class="footer"><span>ExatasLab · Seu aprendizado permanece no seu controle</span><span>Backup disponível sem login nem servidor</span></footer>`;
     renderMath(view);
   }
@@ -1676,5 +1676,6 @@ if ("serviceWorker" in navigator) {
   // Executa também se o KaTeX já estiver disponível por cache ao inicializar a SPA.
   window.__katexReady();
   </script>
+  <script defer src="./reading-evolution.js"></script>
 </body>
 </html>
