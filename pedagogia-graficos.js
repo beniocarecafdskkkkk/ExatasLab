@@ -96,6 +96,7 @@
     a1:{label:'y=|x|−2',fn:x=>Math.abs(x)-2},a2:{label:'y=−|x|+2',fn:x=>-Math.abs(x)+2},a3:{label:'y=|x+2|',fn:x=>Math.abs(x+2)},a4:{label:'y=|x−2|',fn:x=>Math.abs(x-2)},
     c1:{label:'y=−2x+1',fn:x=>-2*x+1},c2:{label:'y=x²+1',fn:x=>x*x+1},c3:{label:'y=−x²−1',fn:x=>-x*x-1},c4:{label:'y=2',fn:x=>2}
   };
+  let graphPage=0;
   const QUESTIONS = [
     {id:'g01',mode:'choose',expr:'f(x)=x^2-4',options:['q1','q2','q3','q4'],correct:0,why:'O coeficiente de x² é positivo: a parábola abre para cima. O vértice é (0, −4).'},
     {id:'g02',mode:'match',expr:'f(x)=2x-1',options:['l3'],correct:0,why:'Quando x=0, a função vale −1. Quando x aumenta uma unidade, y aumenta duas.'},
@@ -135,7 +136,8 @@
   function renderGraphs(){
     const done=Object.keys(normalizeGraph(state.graphAnswers)).length;
     const right=Object.values(normalizeGraph(state.graphAnswers)).filter(a=>a.correct).length;
-    const el=document.getElementById('view');el.innerHTML=`<div class="crumbs"><button data-topic="inicio">Início</button><span>/</span><span>Laboratório de gráficos</span></div><div class="eyebrow">Matemática · Visualização leve</div><h1>Laboratório de gráficos</h1><p class="lead">Observe a função e compare-a com os gráficos. Todos usam a mesma escala. Primeiro analise a inclinação, o ponto inicial e a forma da curva.</p><div class="callout"><div class="callout-icon">🧠</div><div><strong>Antes de começar</strong><p><strong>x</strong> é o eixo horizontal; <strong>y</strong> é o eixo vertical. O gráfico mostra os pares (x, f(x)). Uma reta crescente sobe, e o sinal de x² indica a abertura da parábola. Fórmulas sem manipulação interativa.</p></div></div><div class="ex3-score">${done}/${QUESTIONS.length} respondidas · ${right} acertos. Essas questões têm progresso próprio e não alteram os 325 IDs nem os XP existentes.</div>${QUESTIONS.map(displayQuestion).join('')}<div class="quick-links"><button class="btn" data-topic="funcoes">← Revisar Álgebra e Funções</button><button class="btn" data-action="ex3-reset">Refazer gráficos</button></div>`;
+    const step=3,start=graphPage*step,segment=QUESTIONS.slice(start,start+step);
+    const el=document.getElementById('view');el.innerHTML=`<div class="crumbs"><button data-topic="inicio">Início</button><span>/</span><span>Laboratório de gráficos</span></div><div class="eyebrow">Matemática · Visualização leve</div><h1>Laboratório de gráficos</h1><p class="lead">Observe a função e compare-a com os gráficos. Todos usam a mesma escala. Primeiro analise a inclinação, o ponto inicial e a forma da curva.</p><div class="callout"><div class="callout-icon">🧠</div><div><strong>Antes de começar</strong><p><strong>x</strong> é o eixo horizontal; <strong>y</strong> é o eixo vertical. O gráfico mostra os pares (x, f(x)). Uma reta crescente sobe, e o sinal de x² indica a abertura da parábola. Fórmulas sem manipulação interativa.</p></div></div><div class="ex3-score">${done}/${QUESTIONS.length} respondidas · ${right} acertos. Essas questões têm progresso próprio e não alteram os 325 IDs nem os XP existentes.</div>${segment.map((q,i)=>displayQuestion(q,start+i)).join('')}<div class="quick-links"><button class="btn" data-ex3-page="-1" ${graphPage===0?'disabled':''}>← Anteriores</button><span class="muted small">Página ${graphPage+1} de ${Math.ceil(QUESTIONS.length/step)}</span><button class="btn primary" data-ex3-page="1" ${start+step>=QUESTIONS.length?'disabled':''}>Próximas →</button></div><div class="quick-links"><button class="btn" data-topic="funcoes">← Revisar Álgebra e Funções</button><button class="btn" data-action="ex3-reset">Refazer gráficos</button></div>`;
     renderMath(el);
   }
   // Um gráfico complementar pode ser visto após responder a uma questão tradicional.
@@ -155,7 +157,7 @@
   const oldApp=renderApp;
   renderApp=function(){if(currentView==='graficos'){renderNav();renderStats();renderGraphs();document.body.classList.remove('sidebar-open');document.getElementById('menuToggle').setAttribute('aria-expanded','false');}else oldApp();};
   const oldNavigate=navigate;
-  navigate=function(id){if(id==='graficos'){currentView=id;searchTerm='';document.getElementById('searchInput').value='';renderApp();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('view').focus({preventScroll:true});}else oldNavigate(id);};
+  navigate=function(id){if(id==='graficos'){graphPage=0;currentView=id;searchTerm='';document.getElementById('searchInput').value='';renderApp();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('view').focus({preventScroll:true});}else oldNavigate(id);};
   const oldDashboard=renderDashboard;
   renderDashboard=function(){oldDashboard();const hero=document.querySelector('.hero-actions');if(hero&&!hero.querySelector('[data-topic="graficos"]'))hero.insertAdjacentHTML('beforeend','<button class="btn" data-topic="graficos">📉 Praticar com gráficos</button>');};
   const oldValidate=elValidateBackup;
@@ -165,11 +167,18 @@
   try{const backupKey='exataslab-pre-fundacao-3';if(!localStorage.getItem(backupKey)){
     const old=localStorage.getItem(STORAGE_KEY);if(old)localStorage.setItem(backupKey,old);
   }}catch(err){console.warn('Cópia preventiva indisponível. Exporte um backup JSON.',err);}
+  function recordGraphActivity(correct){
+    const day=window.__exataslabLearning?.dayKey?.();if(!day)return;
+    const hist=state.dailyHistory||{};const row=hist[day]||{quiz:0,quizRight:0,practice:0,practiceRight:0,reading:0,readingQuestions:0,readingRight:0};
+    row.practice=Math.min(10000,(row.practice||0)+1);if(correct)row.practiceRight=Math.min(10000,(row.practiceRight||0)+1);
+    hist[day]=row;state.dailyHistory=hist;
+  }
   document.addEventListener('click',event=>{
+    const paging=event.target.closest('[data-ex3-page]');if(paging){const direction=Number(paging.dataset.ex3Page);if(![-1,1].includes(direction))return;graphPage=Math.min(Math.ceil(QUESTIONS.length/3)-1,Math.max(0,graphPage+direction));renderGraphs();window.scrollTo({top:0,behavior:'smooth'});return;}
     const toggle=event.target.closest('[data-ex3-toggle]');if(toggle){const panel=toggle.nextElementSibling;panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));return;}
     const btn=event.target.closest('[data-graph-answer]');if(btn){const q=QUESTIONS.find(x=>x.id===btn.dataset.graphAnswer),choice=Number(btn.dataset.graphChoice);
       if(!q||!Number.isInteger(choice)||choice<0||choice>=(q.mode==='match'?2:4)||state.graphAnswers[q.id])return;
-      state.graphAnswers[q.id]={version:V,choice,correct:choice===q.correct};saveState();renderGraphs();document.getElementById(q.id)?.scrollIntoView({block:'center'});showToast(choice===q.correct?'Resposta correta!':'Veja a explicação e compare as curvas.');return;
+      state.graphAnswers[q.id]={version:V,choice,correct:choice===q.correct};recordGraphActivity(choice===q.correct);saveState();renderGraphs();document.getElementById(q.id)?.scrollIntoView({block:'center'});showToast(choice===q.correct?'Resposta correta!':'Veja a explicação e compare as curvas.');return;
     }
     const reset=event.target.closest('[data-action="ex3-reset"]');if(reset){if(!window.confirm('Refazer as 12 questões gráficas? O progresso dessa atividade será reiniciado.'))return;state.graphAnswers={};saveState();renderGraphs();showToast('Questões gráficas reiniciadas.');}
   });
@@ -182,7 +191,7 @@
     .ex3-question-viz{margin-top:11px}.ex3-question-graphic{max-width:440px;margin-top:10px;border:1px solid var(--border);padding:10px;border-radius:12px}.ex3-question-graphic[hidden]{display:none}    .ex3-call{margin:16px 0}.ex3-call p{margin:8px 0 12px;color:var(--muted)}.ex3-score{font-size:.85rem;margin:19px 0;color:var(--muted)}.ex3-label{color:var(--muted);font-size:.73rem;font-weight:800;margin-bottom:8px}.ex3-graph-question{margin:14px 0}.ex3-graph-question h3{font-size:1rem}.ex3-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ex3-answer-row{display:flex;gap:10px;flex-wrap:wrap}
     .ex3-option,.ex3-answer{cursor:pointer;min-width:0;text-align:left;border:1px solid var(--border);border-radius:12px;padding:11px;background:var(--panel-2);color:var(--text)}.ex3-option{display:flex;flex-direction:column;gap:4px}.ex3-option strong{font-size:.77rem}.ex3-answer{flex:1;font-size:.84rem}.ex3-option:hover:not(:disabled),.ex3-answer:hover:not(:disabled){border-color:var(--accent)}.ex3-option.correct,.ex3-answer.correct{border:2px solid var(--green)}.ex3-option.incorrect,.ex3-answer.incorrect{border:2px solid var(--red)}.ex3-option:disabled,.ex3-answer:disabled{cursor:default}.ex3-plot{display:block;max-width:100%;height:auto;aspect-ratio:4/3}.ex3-grid line{stroke:var(--muted);stroke-opacity:.18;stroke-width:.7}.ex3-grid text{font-size:10px;fill:var(--muted)}.ex3-axis{stroke:var(--text);stroke-opacity:.6;stroke-width:1.2;fill:none}.ex3-curve{stroke:var(--accent);stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round}.ex3-axis-label{font-size:12px;fill:var(--text)}.ex3-single{max-width:440px;margin:12px auto}
     .ex3-formula,.formula,.formula-card,.study-body .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden}.ex3-graph-question .feedback{margin-top:16px}
-    @media(max-width:600px){.ex3-gloss-grid{grid-template-columns:1fr}.ex3-options{gap:7px}.ex3-option{padding:5px}.ex3-option strong{font-size:.7rem}.ex3-graph-question{padding:12px}.ex3-answer-row{display:grid;grid-template-columns:1fr}}
+    @media(max-width:600px){.ex3-gloss-grid{grid-template-columns:1fr}.ex3-options{grid-template-columns:1fr;gap:7px}.ex3-option{padding:5px}.ex3-option strong{font-size:.7rem}.ex3-graph-question{padding:12px}.ex3-answer-row{display:grid;grid-template-columns:1fr}}
     `;document.head.appendChild(style);
   saveState();renderApp();
 })();
