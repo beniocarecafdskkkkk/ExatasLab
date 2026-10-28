@@ -1196,7 +1196,8 @@ if ("serviceWorker" in navigator) {
     renderMath();
   };
 
-  // Bibliografia em contexto; nenhuma questão reproduz item de prova.  const elBibliographyRenderTopic=renderTopic;
+  // Bibliografia em contexto; nenhuma questão reproduz item de prova.
+  const elBibliographyRenderTopic=renderTopic;
   renderTopic=function(t){
     elBibliographyRenderTopic(t);
     if(!Array.isArray(t.references)||!t.references.length)return;
