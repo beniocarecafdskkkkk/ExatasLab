@@ -152,6 +152,15 @@
       const ids=Array.isArray(item.questionIds)?[...new Set(item.questionIds.filter(x=>allowedIds.has(x)))]:[];
       out.items[book.id]={readDone:!!item.readDone,completedAt:(Number.isFinite(item.completedAt)&&item.completedAt>0)?item.completedAt:null,answers,attempts,questionIds:ids,quizStarted:!!item.quizStarted};
     }
+    // Os capítulos 4.0 são registrados depois deste arquivo ser carregado.
+    // Preserve-os temporariamente até que seus gabaritos estejam disponíveis.
+    for(const [id,item] of Object.entries(raw.items||{})){
+      if(!/^aventuras-das-exatas-cap-0[1-6]$/.test(id)||out.items[id]||!item||typeof item!=='object')continue;
+      const answers={};for(const [key,value] of Object.entries(item.answers||{}))if(/^a4-[1-6]-[1-5]$/.test(key)&&value===true)answers[key]=true;
+      const attempts={};for(const [key,value] of Object.entries(item.attempts||{}))if(/^a4-[1-6]-[1-5]$/.test(key))attempts[key]=Math.max(0,Math.min(10,Math.trunc(Number(value)||0)));
+      out.items[id]={readDone:!!item.readDone,completedAt:Number.isFinite(item.completedAt)&&item.completedAt>0?item.completedAt:null,answers,attempts,
+        questionIds:Array.isArray(item.questionIds)?item.questionIds.filter(key=>/^a4-[1-6]-[1-5]$/.test(key)).slice(0,5):[],quizStarted:!!item.quizStarted};
+    }
     return out;
   }
   function normalizeDaily(raw){
@@ -330,5 +339,5 @@
   });
   // Acesso consciente: eventos antigos não recebem timestamps inventados.
   saveState();renderApp();
-  window.__exataslabLearning={books:BOOKS,profile,normalizeReading,normalizeDaily,dayKey};
+  window.__exataslabLearning={books:BOOKS,profile,normalizeReading,normalizeDaily,dayKey,startRead};
 })();
