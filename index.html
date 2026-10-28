@@ -132,6 +132,11 @@
   .el-error-item .problem,.el-error-answer,.study-body,.question,.example,.answer-box{overflow-x:auto}
   .el-error-item .katex-display,.el-error-answer .katex-display,.question .katex-display,.example .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:8px 12px;margin:10px 0}
   .el-error-item .katex,.el-error-answer .katex,.study-body .katex,.question .katex{line-height:1.45}
+  /* Marcadores numerados precisam de recuo próprio dentro do cartão de revisão. */
+  .el-error-answer ol,.el-error-answer ul{padding-inline-start:2.4em!important;margin:8px 0 4px!important;list-style-position:outside}
+  .el-error-answer li{padding-inline-start:.25em;margin:5px 0;overflow-wrap:break-word}
+  .el-error-answer ol li::marker{color:var(--text);font-variant-numeric:tabular-nums}
+
   @media(max-width:620px){.el-error-item .problem,.el-error-answer{padding-left:14px;padding-right:14px}}
   @media(max-width:650px){.el-question-skill{align-items:flex-start}.el-bibliography{min-width:0}}
 </style>
