@@ -23,9 +23,9 @@ levels.map((name,i)=>{const topics=list.filter(t=>levelFor(t)===i);return '<sect
 }
 function renderHub(id){
 const configs={
-desafios4:{title:'Desafios',intro:'Treine cálculo, raciocínio e velocidade.',cards:[['speedrun4','Speedrun Matemática','Cronômetro, média e recordes','⚡'],['infinito4','Desafio Infinito','Dificuldade progressiva','∞'],['graficos','Gráficos interativos','Pratique interpretação de funções','📈']]},
-biblioteca4:{title:'Biblioteca',intro:'Leia histórias, livros e responda questões sobre a leitura.',cards:[['biblioteca','Biblioteca do Conhecimento','Textos e leituras','📚'],['jornadas4','Livros e jornadas','Histórias em capítulos e desafios','📖']]},
-progresso4:{title:'Meu progresso',intro:'Acompanhe sua evolução e revise o que precisa melhorar.',cards:[['evolucao','Minha evolução','Estatísticas de aprendizagem','📊'],['erros','Revisão de erros','Revisite questões antigas','🧠'],['revisao4','Revisão complementar','Revisão espaçada dos módulos','🔁']]}};
+desafios4:{title:'Desafios',intro:'Treine cálculo, raciocínio e velocidade.',cards:[['desafios','Speedrun Matemática','Cronômetro, média e recordes','⚡'],['desafios','Desafio Infinito','Dificuldade progressiva','∞'],['graficos','Gráficos interativos','Pratique interpretação de funções','📈']]},
+biblioteca4:{title:'Biblioteca',intro:'Leia histórias, livros e responda questões sobre a leitura.',cards:[['biblioteca','Biblioteca do Conhecimento','Textos e leituras','📚'],['jornadas','Livros e jornadas','Histórias em capítulos e desafios','📖']]},
+progresso4:{title:'Meu progresso',intro:'Acompanhe sua evolução e revise o que precisa melhorar.',cards:[['evolucao','Minha evolução','Estatísticas de aprendizagem','📊'],['desempenho','Revisão de erros','Revisite questões antigas','🧠'],['revisao4','Revisão complementar','Revisão espaçada dos módulos','🔁']]}};
 const cfg=configs[id];$('view').innerHTML='<div class="eyebrow">ExatasLab 4.0</div><h1>'+cfg.title+'</h1><p class="lead">'+cfg.intro+'</p><div class="ex-nav-grid">'+cfg.cards.map(c=>btn(...c)).join('')+'</div>';
 }
 function renderNavSimple(){
