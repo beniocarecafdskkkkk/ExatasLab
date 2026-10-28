@@ -57,6 +57,12 @@
   const oldNavigate=navigate;navigate=function(id){if(id==='complementos'){active=null;currentView=id;searchTerm='';$('searchInput').value='';renderApp();window.scrollTo({top:0,behavior:'smooth'});$('view').focus({preventScroll:true});}else oldNavigate(id);};
   const oldValidate=elValidateBackup;elValidateBackup=function(value){const result=oldValidate(value);result.newState.extraAnswers=normalize(value.storage?.[STORAGE_KEY]?.extraAnswers);return result;};
   state.extraAnswers=normalize(state.extraAnswers);
+  function recordExtraActivity(correct){
+    const day=window.__exataslabLearning?.dayKey?.();if(!day)return;
+    const hist=state.dailyHistory||{};const row=hist[day]||{quiz:0,quizRight:0,practice:0,practiceRight:0,reading:0,readingQuestions:0,readingRight:0};
+    row.quiz=Math.min(10000,(row.quiz||0)+1);if(correct)row.quizRight=Math.min(10000,(row.quizRight||0)+1);
+    hist[day]=row;state.dailyHistory=hist;
+  }
   document.addEventListener('click',event=>{
     const open=event.target.closest('[data-ex4-open]');if(open){const id=open.dataset.ex4Open;if(!get(id))return;active=id;renderApp();window.scrollTo({top:0,behavior:'smooth'});return;}
     const answer=event.target.closest('[data-ex4-answer]');if(!answer)return;
@@ -64,7 +70,7 @@
     const mod=get(match[1]),i=Number(match[2]),choice=Number(match[3]);if(!mod||!mod.questions[i]||!Number.isInteger(choice)||choice<0||choice>=mod.questions[i].a.length)return;
     state.extraAnswers=normalize(state.extraAnswers);
     if(state.extraAnswers[mod.id]?.['q'+i])return;
-    const q=mod.questions[i];state.extraAnswers[mod.id]??={};state.extraAnswers[mod.id]['q'+i]={revision:REV,choice,correct:choice===q.c};saveState();renderApp();$('extra-'+mod.id+'-'+i)?.scrollIntoView({block:'center'});
+    const q=mod.questions[i];state.extraAnswers[mod.id]??={};state.extraAnswers[mod.id]['q'+i]={revision:REV,choice,correct:choice===q.c};recordExtraActivity(choice===q.c);saveState();renderApp();$('extra-'+mod.id+'-'+i)?.scrollIntoView({block:'center'});
     showToast(choice===q.c?'Correto!':'Resposta comentada disponível.');
   });
   const style=document.createElement('style');style.textContent=`
