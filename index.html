@@ -533,6 +533,8 @@
   function renderMath(root=document.getElementById('view')){
     if(!root || !root.isConnected) return false;
     if(!mathEngineReady()){
+      // Não mantenha referências a cartões antigos se a CDN estiver indisponível.
+      for(const stale of mathPending) if(!stale.isConnected) mathPending.delete(stale);
       mathPending.add(root);
       return false;
     }
@@ -845,9 +847,9 @@
       (v,i,id)=>{const Rv=[4,6,8,10,12][v],V=[12,18,24,20,36][v],I=V/Rv;return ELQ(id,i,R`Um componente ôhmico de resistência ${Rv} Ω é ligado a uma fonte ideal de ${V} V. Qual corrente percorre o componente e qual interpretação é correta?`,`${elFmt(I)} A; corrente e tensão são proporcionais para resistência constante.`,[`${elFmt(V*Rv)} A; corrente é proporcional à resistência.`,`${elFmt(Rv/V)} A; a corrente diminui quando a tensão aumenta.`,`${elFmt(V+Rv)} A; tensão e resistência devem ser somadas.`],R`Pela Primeira Lei de Ohm, $V=RI$, portanto $I=V/R=${V}/${Rv}=${elFmt(I)}$ A. Para um resistor ôhmico com resistência constante, aumentar a tensão aumenta a corrente na mesma proporção; a corrente não é proporcional à resistência.`);},
       (v,i,id)=>{const pairs=[[6,3],[8,4],[12,6],[10,5],[9,18]][v],a=pairs[0],b=pairs[1],req=a*b/(a+b);return ELQ(id,i,R`Dois resistores de ${a} Ω e ${b} Ω estão ligados em paralelo. Qual é a resistência equivalente e o que acontece com ela em relação ao menor resistor?`,`${elFmt(req,3)} Ω; é menor que o menor dos dois resistores.`,[`${elFmt(a+b)} Ω; é maior que ambos.`,`${elFmt((a+b)/2)} Ω; é sempre a média aritmética.`,`${elFmt(Math.abs(a-b))} Ω; depende apenas da diferença.`],R`Em paralelo, $\frac1{R_{eq}}=\frac1{R_1}+\frac1{R_2}$, então $R_{eq}=\frac{R_1R_2}{R_1+R_2}=\frac{${a}\cdot${b}}{${a}+${b}}=${elFmt(req,3)}$ Ω. Um ramo adicional oferece outro caminho para a corrente, de modo que a resistência equivalente fica abaixo da menor resistência individual.`);},
       (v,i,id)=>{const V=[12,24,120,220,12][v],Rv=[6,12,60,110,3][v],P=V*V/Rv;return ELQ(id,i,R`Um resistor de ${Rv} Ω é submetido continuamente a uma tensão de ${V} V. Qual é a potência elétrica dissipada e qual relação a justifica?`,`${elFmt(P)} W`,[`${elFmt(V/Rv)} W`,`${elFmt(V*Rv)} W`,`${elFmt(V/Rv/Rv)} W`],R`A potência elétrica pode ser escrita como $P=VI$. Com $I=V/R$, resulta $P=\frac{V^2}{R}=\frac{${V}^2}{${Rv}}=${elFmt(P)}$ W. Não se deve confundir potência com corrente; a unidade de potência é watt, enquanto ampère mede corrente.`);},
-      (v,i,id)=>{const V=[6,12,24,120,220][v],Rv=[3,6,12,60,110][v],diff=3*V*V/(4*Rv);return ELQ(id,i,R`Dois resistores idênticos de ${Rv} Ω são ligados primeiro em série e depois em paralelo à mesma fonte ideal de ${V} V. Qual é a diferença entre a potência dissipada em um resistor no caso paralelo e a potência em um resistor no caso série?`,`${elFmt(diff)} W`,[`${elFmt(V*V/Rv)} W`,`${elFmt(V*V/(4*Rv))} W`,`${elFmt(2*V*V/Rv)} W`],R`Em paralelo, cada resistor recebe a tensão total, então $P_p=V^2/R$. Em série, cada um recebe metade da tensão, logo $P_s=(V/2)^2/R=V^2/(4R)$. A diferença é $P_p-P_s=\frac{3V^2}{4R}=\frac{3(${V})^2}{4(${Rv})}=${elFmt(diff)}$ W. A potência em série é um quarto da potência individual em paralelo.`);},
-      (v,i,id)=>{const r1=[2,4,5,3,6][v],r2=[6,8,10,6,12][v],r3=[3,8,10,3,4][v],req=r1+r2*r3/(r2+r3),I=12/req;return ELQ(id,i,R`Uma fonte de 12 V alimenta um resistor de ${r1} Ω em série com uma associação em paralelo de ${r2} Ω e ${r3} Ω. Qual corrente total a fonte fornece?`,`${elFmt(I,3)} A`,[`${elFmt(12/(r1+r2+r3),3)} A`,`${elFmt(12/(r1+r2),3)} A (desconsiderando o terceiro ramo)`,`${elFmt(12/(r1+r3),3)} A (desconsiderando o segundo ramo)`],R`Primeiro, reduza o paralelo: $R_p=\frac{${r2}\cdot${r3}}{${r2}+${r3}}=${elFmt(r2*r3/(r2+r3),3)}$ Ω. Depois some o resistor em série: $R_{eq}=${r1}+R_p=${elFmt(req,3)}$ Ω. A corrente total é $I=V/R_{eq}=12/${elFmt(req,3)}=${elFmt(I,3)}$ A.`);}
-    ],    optica:[
+      (v,i,id)=>{const V=[6,12,24,120,220][v],Rv=[3,6,12,60,110][v],diff=3*V*V/(4*Rv);return ELQ(id,i,R`Dois resistores idênticos de ${Rv} Ω são ligados primeiro em série e depois em paralelo à mesma fonte ideal de ${V} V. Qual é a diferença entre a potência dissipada em um resistor no caso paralelo e a potência em um resistor no caso série?`,`${elFmt(diff)} W`,[`${elFmt(V*V/Rv)} W`,`${elFmt(V*V/(4*Rv))} W`,`${elFmt(2*V*V/Rv)} W`],R`Em paralelo, cada resistor recebe a tensão total, então $P_p=V^2/R$. Em série, cada um recebe metade da tensão, logo $P_s=(V/2)^2/R=V^2/(4R)$. A diferença é $P_p-P_s=\frac{3V^2}{4R}=\frac{3(${V})^2}{4(${Rv})}=${elFmt(diff)}$ W. A potência em série é um quarto da potência individual em paralelo.`);},      (v,i,id)=>{const r1=[2,4,5,3,6][v],r2=[6,8,10,6,12][v],r3=[3,8,10,3,4][v],req=r1+r2*r3/(r2+r3),I=12/req;return ELQ(id,i,R`Uma fonte de 12 V alimenta um resistor de ${r1} Ω em série com uma associação em paralelo de ${r2} Ω e ${r3} Ω. Qual corrente total a fonte fornece?`,`${elFmt(I,3)} A`,[`${elFmt(12/(r1+r2+r3),3)} A`,`${elFmt(12/(r1+r2),3)} A (desconsiderando o terceiro ramo)`,`${elFmt(12/(r1+r3),3)} A (desconsiderando o segundo ramo)`],R`Primeiro, reduza o paralelo: $R_p=\frac{${r2}\cdot${r3}}{${r2}+${r3}}=${elFmt(r2*r3/(r2+r3),3)}$ Ω. Depois some o resistor em série: $R_{eq}=${r1}+R_p=${elFmt(req,3)}$ Ω. A corrente total é $I=V/R_{eq}=12/${elFmt(req,3)}=${elFmt(I,3)}$ A.`);}
+    ],
+    optica:[
       (v,i,id)=>{const f=[10,15,20,25,30][v],p=3*f,q=1/(1/f-1/p);return ELQ(id,i,R`Uma lente convergente de distância focal ${f} cm recebe um objeto real a ${p} cm do centro óptico. Pela equação de Gauss, qual é a distância da imagem?`,`${elFmt(q)} cm`,[`${elFmt(f/2)} cm`,`${elFmt(p)} cm`,`${elFmt(2*f)} cm`],R`A equação das lentes delgadas é $\frac1f=\frac1p+\frac1q$. Logo, $\frac1q=\frac1f-\frac1{3f}=\frac{2}{3f}$ e $q=\frac{3f}{2}=${elFmt(q)}$ cm. Como $q>0$ na convenção usual para a lente convergente, a imagem é real; o objeto não está no foco.`);},
       (v,i,id)=>{const p=[20,30,40,50,60][v],q=[40,15,20,100,30][v],m=-q/p,kind=Math.abs(m)>1?'maior e invertida':'menor e invertida';return ELQ(id,i,R`Uma lente forma imagem a $q=${q}$ cm de um objeto a $p=${p}$ cm, adotando a convenção em que imagem real tem $q>0$. O que a ampliação transversal permite concluir?`,R`$m=-q/p=${elFmt(m)}$: imagem ${kind}.`,[`$m=+${elFmt(Math.abs(m))}$: imagem direita.`,`$m=${elFmt(Math.abs(m))}$: imagem sempre do mesmo tamanho.`,`A ampliação não depende de $p$ nem de $q$.`],R`A ampliação é $m=-\frac{q}{p}=-\frac{${q}}{${p}}=${elFmt(m)}$. O sinal negativo indica imagem invertida. O módulo $|m|=${elFmt(Math.abs(m))}$ compara tamanhos: se maior que 1, a imagem é ampliada; se menor que 1, é reduzida. O sinal e o módulo descrevem propriedades diferentes.`);},
       (v,i,id)=>{const ns=[1.5,1.5,1.33,2,1.6][v],si=[0.6,0.9,0.5,0.5,0.7][v],sr=si/ns;return ELQ(id,i,R`Um raio passa do ar ($n_1\approx1$) para um meio com índice de refração $n_2=${elFmt(ns,2)}$. O seno do ângulo incidente é $\sin i=${elFmt(si)}$. Qual é o seno do ângulo refratado?`,elFmt(sr,4),[elFmt(si*ns,4),elFmt(ns/si,4),elFmt(1-sr,4)],R`A lei de Snell fornece $n_1\sin i=n_2\sin r$. Como $n_1\approx1$, $\sin r=\frac{\sin i}{n_2}=\frac{${elFmt(si)}}{${elFmt(ns,2)}}=${elFmt(sr,4)}$. Ao entrar em meio de maior índice, o raio se aproxima da normal; o seno refratado fica menor que o seno incidente.`);},
@@ -858,7 +860,7 @@
       (v,i,id)=>{const v1=[12,20,15,30,24][v],v2=[18,10,30,15,36][v],ratio=v2/v1;return ELQ(id,i,R`Uma onda atravessa uma interface entre meios. A frequência permanece fixa pela fonte; a velocidade muda de ${v1} m/s para ${v2} m/s. Qual é a razão entre o novo e o antigo comprimento de onda, $\lambda_2/\lambda_1$?`,elFmt(ratio,3),[elFmt(v1/v2,3),elFmt(v1+v2,3),`1 (o comprimento de onda nunca muda)`],R`A relação fundamental é $v=\lambda f$. Como a frequência não muda na passagem entre meios, $\lambda$ é proporcional à velocidade. Assim, $\frac{\lambda_2}{\lambda_1}=\frac{v_2}{v_1}=\frac{${v2}}{${v1}}=${elFmt(ratio,3)}$. A velocidade e o comprimento de onda mudam na mesma razão; a frequência não é determinada pelo meio nessa situação.`);},
       (v,i,id)=>{const n=[2,3,4,5,2][v],vel=[60,80,100,120,150][v],L=[3,4,5,6,2.5][v],f=n*vel/(2*L);return ELQ(id,i,R`Uma corda de comprimento $L=${elFmt(L)}$ m, fixa nas duas extremidades, tem velocidade de onda $v=${vel}$ m/s. Qual é a frequência do harmônico de ordem $n=${n}$?`,`${elFmt(f)} Hz`,[`${elFmt(vel/(2*L))} Hz`,`${elFmt(n*vel/L)} Hz`,`${elFmt(2*L/(n*vel))} Hz`],R`Para uma corda fixa nas duas pontas, $f_n=\frac{nv}{2L}$. Logo, $f_${n}=\frac{${n}\cdot${vel}}{2(${elFmt(L)})}=${elFmt(f)}$ Hz. O harmônico fundamental corresponde a $n=1$; a frequência do harmônico de ordem $n$ é $n$ vezes a fundamental.`);},
       (v,i,id)=>{const multiples=[0.5,1,1.5,2,2.5][v],kind=Number.isInteger(multiples)?'construtiva':'destrutiva',ans=kind==='construtiva'?'Interferência construtiva':'Interferência destrutiva';return ELQ(id,i,R`Dois pulsos coerentes chegam a um ponto com diferença de caminho $\Delta r=${elFmt(multiples)}\lambda$. Qual tipo de interferência ocorre para ondas em fase na fonte?`,ans,[`Interferência ${kind==='construtiva'?'destrutiva':'construtiva'}`,'Não há superposição de ondas.','A classificação depende apenas da amplitude, não da diferença de caminho.'],R`Para fontes em fase, a interferência é construtiva quando $\Delta r=m\lambda$ (m inteiro) e destrutiva quando $\Delta r=(m+\frac12)\lambda$. Aqui, $\Delta r=${elFmt(multiples)}\lambda$; ${Number.isInteger(multiples)?'o múltiplo é inteiro, então as fases chegam alinhadas':'o múltiplo é seminteiro, então as fases chegam em oposição'}.`);},
-      (v,i,id)=>{const speed=340,vs=[34,68,17,34,85][v],ratio=speed/(speed-vs);return ELQ(id,i,R`Uma fonte sonora aproxima-se de um observador parado com velocidade $v_s=${vs}$ m/s. A velocidade do som é ${speed} m/s. Qual fator multiplica a frequência emitida $f$ para produzir a frequência percebida $f'$?`,R`$f'/f=${elFmt(ratio,3)}$`,[R`$f'/f=${elFmt((speed-vs)/speed,3)}$`,R`$f'/f=1$ sempre`,R`$f'/f=${elFmt(speed/(speed+vs),3)}$`],R`Para fonte que se aproxima e observador parado, o efeito Doppler dá $f'=f\frac{v}{v-v_s}$. Portanto, $\frac{f'}f=\frac{${speed}}{${speed}-${vs}}=${elFmt(ratio,3)}$, maior que 1. A frequência percebida aumenta na aproximação; no afastamento, o denominador seria $v+v_s$.`);},
+      (v,i,id)=>{const speed=340,vs=[34,68,17,51,85][v],ratio=speed/(speed-vs);return ELQ(id,i,R`Uma fonte sonora aproxima-se de um observador parado com velocidade $v_s=${vs}$ m/s. A velocidade do som é ${speed} m/s. Qual fator multiplica a frequência emitida $f$ para produzir a frequência percebida $f'$?`,R`$f'/f=${elFmt(ratio,3)}$`,[R`$f'/f=${elFmt((speed-vs)/speed,3)}$`,R`$f'/f=1$ sempre`,R`$f'/f=${elFmt(speed/(speed+vs),3)}$`],R`Para fonte que se aproxima e observador parado, o efeito Doppler dá $f'=f\frac{v}{v-v_s}$. Portanto, $\frac{f'}f=\frac{${speed}}{${speed}-${vs}}=${elFmt(ratio,3)}$, maior que 1. A frequência percebida aumenta na aproximação; no afastamento, o denominador seria $v+v_s$.`);},
       (v,i,id)=>{const rt=[4,9,0.25,2,16][v],rmu=[1,1,1,4,0.25][v],ratio=Math.sqrt(rt/rmu);return ELQ(id,i,R`Em uma corda, a velocidade vale $v=\sqrt{T/\mu}$. Entre duas situações, a tensão muda por fator $T_2/T_1=${elFmt(rt)}$ e a densidade linear por fator $\mu_2/\mu_1=${elFmt(rmu)}$. Qual é $v_2/v_1$?`,elFmt(ratio,3),[elFmt(rt*rmu,3),elFmt(rt+rmu,3),elFmt(1/ratio,3)],R`Dividindo as expressões das velocidades, $\frac{v_2}{v_1}=\sqrt{\frac{T_2/T_1}{\mu_2/\mu_1}}=\sqrt{\frac{${elFmt(rt)}}{${elFmt(rmu)}}}=${elFmt(ratio,3)}$. A velocidade aumenta com a raiz da tensão e diminui com a raiz da densidade linear; os fatores não entram linearmente.`);}
     ]
   };
@@ -1095,10 +1097,28 @@
     for(const topic of TOPICS){const index=topic.quiz.findIndex(q=>q.id===questionId);if(index>=0)return {topic,index,q:topic.quiz[index]};}
     return null;
   }
+  function elNormalizeStoredError(entry){
+    if(!entry||typeof entry.questionId!=='string')return null;
+    const found=elGetQuestionById(entry.questionId);if(!found)return null;
+    const count=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
+    const timestamp=n=>Number.isFinite(n)&&n>=0&&n<=8640000000000000?n:0;
+    const status=entry.status==='scheduled'&&timestamp(entry.dueAt)>0?'scheduled':'learning';
+    return {questionId:found.q.id,topicId:found.topic.id,status,
+      attempts:count(entry.attempts),missedAt:timestamp(entry.missedAt),
+      lastWrongAt:timestamp(entry.lastWrongAt),lastCorrectAt:timestamp(entry.lastCorrectAt),
+      dueAt:timestamp(entry.dueAt),
+      repetitions:count(entry.repetitions,5),intervalDays:count(entry.intervalDays,30),
+      chosen:Number.isInteger(entry.chosen)&&entry.chosen>=0&&entry.chosen<4?entry.chosen:-1,
+      source:entry.source==='pratica'?'pratica':'trilha'};
+  }
   function elLoadErrors(){
     try {
       const stored=JSON.parse(localStorage.getItem(EL_ERROR_KEY)||'[]');
-      elErrorBank=Array.isArray(stored)?stored.filter(x=>x&&typeof x.questionId==='string'&&elGetQuestionById(x.questionId)):[];
+      const unique=new Set();
+      elErrorBank=Array.isArray(stored)?stored.map(elNormalizeStoredError).filter(entry=>{
+        if(!entry||unique.has(entry.questionId))return false;
+        unique.add(entry.questionId);return true;
+      }):[];
     } catch(err) { elErrorBank=[]; console.warn('Não foi possível ler o banco local de erros.',err); }
   }
   function elSaveErrors(){try{localStorage.setItem(EL_ERROR_KEY,JSON.stringify(elErrorBank));}catch(err){console.warn('Banco de erros não pôde ser persistido.',err);}}
@@ -1117,6 +1137,7 @@
   }
   function elDropError(questionId){elErrorBank=elErrorBank.filter(x=>x.questionId!==questionId);elSaveErrors();}
   function elTopicErrors(topicId){return elErrorBank.filter(x=>!topicId||x.topicId===topicId).sort((a,b)=>(a.dueAt||0)-(b.dueAt||0));}
+  let elReviewFocusQuestionId=null;
   function elEsc(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
   function elDate(ts){if(!ts)return 'agora';const d=new Date(ts);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});}
   elLoadErrors();
@@ -1151,7 +1172,10 @@
 
   function elRenderRemediation(t){
     const errs=elTopicErrors(t.id);if(!errs.length)return '';
-    const shown=errs.slice(0,3);
+    // Após um erro, mostre sua explicação primeiro, mesmo que existam erros mais antigos.
+    const focused=errs.find(entry=>entry.questionId===elReviewFocusQuestionId);
+    const ordered=focused?[focused,...errs.filter(entry=>entry!==focused)]:errs;
+    const shown=ordered.slice(0,3);
     return `<section class="el-review" id="elRemediation"><div class="el-review-head"><span class="el-review-icon">🔍</span><div><h2>Ponto Cego Identificado — Revisão Baseada no seu Erro Anterior</h2><p class="el-review-sub">Estas questões foram registradas quando sua resposta ficou incorreta. Retome o raciocínio e pratique novamente para consolidar o conceito.</p></div></div>${shown.map(entry=>{const found=elGetQuestionById(entry.questionId);if(!found)return '';const q=found.q,correct=q.options[q.correct],chosen=entry.chosen>=0&&entry.chosen<q.options.length?q.options[entry.chosen]:'não registrada';return `<article class="el-error-item"><div class="el-practice-meta"><span class="el-status">${entry.status==='scheduled'?`Revisão agendada · ${elDate(entry.dueAt)}`:'Reforço prioritário'}</span><span class="el-status">${elEsc(t.title)} · ${q.id.slice(-3)}</span></div><div class="el-error-q">Enunciado original</div><div class="problem">${q.q}</div><div class="el-error-answer"><strong>Resposta que você marcou:</strong> ${chosen}<br><strong>Gabarito:</strong> ${correct}<br><strong>Resolução guiada:</strong> ${q.why}</div><div class="el-practice-actions"><button class="btn small-btn primary" data-action="practice-topic" data-id="${q.id}">Resolver outra questão desta trilha</button><button class="btn small-btn" data-action="error-clear" data-id="${q.id}">Remover do banco de erros</button></div></article>`;}).join('')}${errs.length>shown.length?`<p class="el-muted-small" style="margin-top:12px">Mais ${errs.length-shown.length} questão(ões) desta trilha permanecem no banco de erros.</p>`:''}<div class="el-practice-actions"><button class="btn" data-action="practice-errors">Revisar todos os erros (${elErrorBank.length})</button></div></section>`;
   }
   const elBaseRenderTopic=renderTopic;
@@ -1265,7 +1289,10 @@
     const correct=choice===q.correct;state.answers[topicId][questionIndex]={choice,correct};
     const earnedKey=q.id;const newlyEarned=correct&&!state.earned.includes(earnedKey);
     if(newlyEarned){state.earned.push(earnedKey);state.xp+=10;}
-    if(correct)elRecordCorrect(topic,q);else elRecordWrong(topic,q,choice,'trilha');
+    if(correct)elRecordCorrect(topic,q);else {
+      elReviewFocusQuestionId=q.id;
+      elRecordWrong(topic,q,choice,'trilha');
+    }
     saveState();
     // Re-render so the remediation panel appears immediately after a mistake.
     renderTopic(topic);renderStats();
@@ -1380,7 +1407,7 @@
   // Exportação preserva o banco de erros como uma chave distinta.
   function elExportProgress(){
     try{
-      const payload={app:'ExatasLab',schemaVersion:EL_BACKUP_VERSION,questionBankRevision:'logic-2026-v1',exportedAt:new Date().toISOString(),
+      const payload={app:'ExatasLab',schemaVersion:EL_BACKUP_VERSION,questionBankRevision:'audit-2026-v4',exportedAt:new Date().toISOString(),
         storage:{[STORAGE_KEY]:JSON.parse(JSON.stringify(state)),[EL_ERROR_KEY]:JSON.parse(JSON.stringify(elErrorBank))}};
       const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');
@@ -1393,7 +1420,8 @@
     if(!value||value.app!=='ExatasLab'||value.schemaVersion!==EL_BACKUP_VERSION||!value.storage||typeof value.storage!=='object')throw new Error('Arquivo não é um backup ExatasLab compatível.');
     const raw=value.storage[STORAGE_KEY],rawErrors=value.storage[EL_ERROR_KEY];
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Array.isArray(rawErrors))throw new Error('Os dados de estudo ou erros estão ausentes.');
-    const functionBankMatches=['functions-2026-v2','logic-2026-v1'].includes(value.questionBankRevision);
+    const functionBankMatches=['functions-2026-v2','logic-2026-v1','audit-2026-v4'].includes(value.questionBankRevision);
+    const dopplerBankMatches=value.questionBankRevision==='audit-2026-v4';
     const validTopics=new Set(TOPICS.map(t=>t.id));
     const completed=Array.isArray(raw.completed)?[...new Set(raw.completed.filter(x=>validTopics.has(x)))]:[];
     const answers={};
@@ -1402,6 +1430,8 @@
       if(t.id==='funcoes'&&!functionBankMatches)continue;
       const incoming=raw.answers?.[t.id];if(!Array.isArray(incoming))continue;
       answers[t.id]=incoming.slice(0,t.quiz.length).map((a,i)=>{
+        // Onda Q19 teve o enunciado numérico alterado na auditoria v4.
+        if(t.id==='ondulatoria'&&i===18&&!dopplerBankMatches)return null;
         if(!a||!Number.isInteger(a.choice)||a.choice<0||a.choice>=4)return null;
         return {choice:a.choice,correct:a.choice===t.quiz[i].correct};
       });
@@ -1422,14 +1452,10 @@
       if(!e||typeof e.questionId!=='string'||seen.has(e.questionId))continue;
       const ref=elGetQuestionById(e.questionId);if(!ref)continue;
       if(ref.topic.id==='funcoes'&&!functionBankMatches)continue;
+      if(ref.q.id==='ondulatoria-Q19'&&!dopplerBankMatches)continue;
       seen.add(e.questionId);
-      errors.push({questionId:ref.q.id,topicId:ref.topic.id,
-        status:e.status==='scheduled'?'scheduled':'learning',attempts:elSafeCount(e.attempts),
-        missedAt:elSafeCountTimestamp(e.missedAt),lastWrongAt:elSafeCountTimestamp(e.lastWrongAt),
-        dueAt:elSafeCountTimestamp(e.dueAt),lastCorrectAt:elSafeCountTimestamp(e.lastCorrectAt),
-        repetitions:Math.min(5,elSafeCount(e.repetitions)),intervalDays:Math.min(30,elSafeCount(e.intervalDays)),
-        chosen:Number.isInteger(e.chosen)&&e.chosen>=0&&e.chosen<4?e.chosen:-1,
-        source:e.source==='pratica'?'pratica':'trilha'});
+      const normalized=elNormalizeStoredError(e);
+      if(normalized)errors.push(normalized);
     }
     return {newState,errors};
   }
@@ -1457,7 +1483,7 @@
       elPracticeCurrent=null;elPracticeFilter='all';elPracticeChoice=null;elPracticeSubmitted=false;
       document.documentElement.dataset.theme=state.theme;
       document.getElementById('themeToggle').textContent=state.theme==='dark'?'☼':'☾';
-      navigate('desempenho');showToast(['functions-2026-v2','logic-2026-v1'].includes(parsed.questionBankRevision)?'Progresso importado com sucesso!':'Backup importado! Respostas antigas de Álgebra foram ignoradas por segurança.');
+      navigate('desempenho');showToast(['functions-2026-v2','logic-2026-v1','audit-2026-v4'].includes(parsed.questionBankRevision)?'Progresso importado com sucesso!':'Backup importado! Respostas antigas de Álgebra foram ignoradas por segurança.');
     }catch(err){console.error('Importação de backup:',err);showToast(err.message||'Arquivo JSON inválido.');}
     finally{elBackupInput.value='';}
   });
@@ -1534,6 +1560,43 @@
     if(mathEngineReady())document.getElementById('katexLoadNotice')?.remove();
   };
 
+  // Leitura defensiva de progresso local: erros de formato não podem derrubar a SPA.
+  function elSanitizeRuntimeState(){
+    const validTopics=new Set(TOPICS.map(t=>t.id));
+    state.completed=[...new Set((Array.isArray(state.completed)?state.completed:[]).filter(id=>validTopics.has(id)))];
+    const original=state.answers&&typeof state.answers==='object'&&!Array.isArray(state.answers)?state.answers:{};
+    const sanitized={};
+    for(const topic of TOPICS){
+      if(!Array.isArray(original[topic.id]))continue;
+      sanitized[topic.id]=original[topic.id].slice(0,topic.quiz.length).map((answer,index)=>{
+        if(!answer||!Number.isInteger(answer.choice)||answer.choice<0||answer.choice>=topic.quiz[index].options.length)return null;
+        return {choice:answer.choice,correct:answer.choice===topic.quiz[index].correct};
+      });
+    }
+    state.answers=sanitized;
+    state.earned=[...new Set((Array.isArray(state.earned)?state.earned:[]).filter(id=>{
+      if(typeof id!=='string')return false;
+      if(EL_VALID_IDS.has(id))return true;
+      const match=/^([^:]+):(\d+)$/.exec(id);
+      return !!(match&&validTopics.has(match[1])&&Number(match[2])>=0&&Number(match[2])<25);
+    }))];
+    state.xp=Number.isFinite(state.xp)?Math.max(0,Math.min(10000000,Math.trunc(state.xp))):0;
+    state.practiceSeen=[...new Set((Array.isArray(state.practiceSeen)?state.practiceSeen:[]).filter(id=>EL_VALID_IDS.has(id)))].slice(-500);
+    const attempted=elSafeCount(state.practiceStats?.attempted);
+    state.practiceStats={attempted,correct:Math.min(attempted,elSafeCount(state.practiceStats?.correct))};
+    const practice={};
+    for(const topic of TOPICS){
+      const item=state.practiceByTopic?.[topic.id];
+      if(!item||typeof item!=='object')continue;
+      const count=elSafeCount(item.attempted);
+      practice[topic.id]={attempted:count,correct:Math.min(count,elSafeCount(item.correct))};
+    }
+    state.practiceByTopic=practice;
+  }
+  function elStorageAvailable(){
+    try {const key='exataslab-teste-armazenamento';localStorage.setItem(key,'1');localStorage.removeItem(key);return true;}
+    catch(err){return false;}
+  }
   loadState();
   // Em uma substituição de itens com IDs estáveis, respostas e erros da trilha
   // antiga precisam ser arquivados: a alternativa numérica agora é outra.
@@ -1556,8 +1619,36 @@
       elSaveErrors();saveState();localStorage.setItem(key,'2');
     }catch(err){console.warn('Migração do histórico não pôde ser persistida:',err);}
   }
+  // Migração pontual: a Q19 de Ondulatória era idêntica à Q16.
+  // A variação numérica foi corrigida; arquive apenas a resposta do item modificado.
+  function elMigrateDopplerV4(){
+    const key='exataslab-doppler-questao19-v4';
+    try {
+      if(localStorage.getItem(key)==='4')return;
+      const prior=Array.isArray(state.answers?.ondulatoria)?state.answers.ondulatoria[18]:null;
+      const oldErrors=elErrorBank.filter(e=>e.questionId==='ondulatoria-Q19');
+      if(prior||oldErrors.length){
+        localStorage.setItem('exataslab-doppler-historico-anterior-v4',JSON.stringify({
+          createdAt:new Date().toISOString(),previousAnswer:prior||null,errors:oldErrors
+        }));
+        if(Array.isArray(state.answers.ondulatoria))state.answers.ondulatoria[18]=null;
+        elErrorBank=elErrorBank.filter(e=>e.questionId!=='ondulatoria-Q19');
+        saveState();elSaveErrors();
+      }
+      localStorage.setItem(key,'4');
+    }catch(err){console.warn('A migração da questão Doppler não pôde ser persistida.',err);}
+  }
+  // Arquivar as respostas antigas ANTES de recalcular gabaritos.
+  elMigrateDopplerV4();
+  elSanitizeRuntimeState();
   elMigrateFuncoesV2();
   renderApp();
+  if(!elStorageAvailable()){
+    const notice=document.createElement('div');
+    notice.className='katex-warning';notice.setAttribute('role','status');
+    notice.textContent='Aviso: este navegador não está permitindo salvar o progresso localmente. Você pode estudar nesta sessão, mas os dados podem se perder ao fechar a página. Verifique as permissões do navegador.';
+    document.getElementById('view').before(notice);
+  }
   document.addEventListener('DOMContentLoaded',()=>window.__katexReady());
   window.addEventListener('load',()=>window.__katexReady());
   // Executa também se o KaTeX já estiver disponível por cache ao inicializar a SPA.
