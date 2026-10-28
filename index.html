@@ -150,7 +150,7 @@
         </div>
         <div class="top-spacer"></div>
         <div class="progress-wrap" title="Trilhas marcadas como estudadas">
-          <span class="progress-label" id="progressLabel">0 / 12 trilhas</span>
+          <span class="progress-label" id="progressLabel">0 / 13 trilhas</span>
           <div class="progress-track" aria-label="Progresso das trilhas"><div class="progress-fill" id="progressFill"></div></div>
         </div>
         <span class="xp-chip" id="xpChip">✦ 0 XP</span>
@@ -300,6 +300,43 @@
       ]
     },
     {
+      id:'logica', area:'mat', icon:'🧩', title:'Lógica Matemática',
+      short:'Argumentação, princípio das gavetas, paridade, invariantes, contagem inteligente e estratégias olímpicas.',
+      level:'Raciocínio olímpico · Questões autorais inspiradas em técnicas da OBMEP',
+      intuition:R`Na matemática olímpica, o principal passo muitas vezes é <strong>descobrir por que uma afirmação é inevitável</strong>. Em vez de repetir uma fórmula, investigamos casos pequenos, procuramos invariantes, distribuímos objetos em grupos e construímos argumentos que excluem todas as possibilidades contrárias. As questões desta trilha são autorais, não oficiais da OBMEP.`,
+      theory:[
+        {title:'1. Implicação e contrapositiva',body:R`Uma proposição condicional $P\Rightarrow Q$ significa: se $P$ ocorrer, então $Q$ ocorrerá. A <strong>contrapositiva</strong> $\neg Q\Rightarrow\neg P$ é logicamente equivalente. Já a recíproca $Q\Rightarrow P$ não decorre automaticamente. Uma demonstração deve justificar todos os passos, e um contraexemplo basta para derrubar uma afirmação universal.`},
+        {title:'2. Princípio das gavetas',body:R`Se distribuímos $n+1$ objetos entre $n$ caixas, alguma caixa contém ao menos dois. Na forma generalizada, distribuir $N$ objetos em $k$ caixas obriga alguma caixa a receber pelo menos $\lceil N/k\rceil$ objetos. O desafio é escolher as caixas corretas: meses do ano, pares que somam um valor fixo, restos de divisão ou regiões geométricas.`},
+        {title:'3. Paridade e invariantes',body:R`Um número par é congruente a $0$ módulo $2$; um ímpar, a $1$. Em problemas de movimentos, procure uma quantidade que não muda: paridade, soma, diferença, cor ou resto. Se o estado inicial e o final desejado têm invariantes diferentes, o objetivo é impossível. Quadriculados coloridos são uma ferramenta visual poderosa.`},
+        {title:'4. Contagem sem duplicar',body:R`Se escolhas independentes têm $a$ e $b$ opções, existem $ab$ pares. Para contar casos sobrepostos, use inclusão-exclusão: $|A\cup B|=|A|+|B|-|A\cap B|$. Se a ordem não importa, use combinações; se importa, use arranjos ou permutações. Divida o problema em casos disjuntos antes de somar.`},
+        {title:'5. Simetria e argumentos de emparelhamento',body:R`Emparelhar objetos transforma uma contagem difícil em uma simples. Para provar que duas pessoas ocupam papéis simétricos em todas as ordens, troque suas posições: cada ordem com A antes de B corresponde a uma única ordem com B antes de A. Em tabuleiros, contar casas por cor permite testar se uma cobertura por dominós é possível.`},
+        {title:'6. Aritmética modular e padrões',body:R`A notação $a\equiv b\pmod m$ diz que $a$ e $b$ deixam o mesmo resto por $m$. Potências e algarismos finais frequentemente repetem em ciclos. Identifique o período e reduza o expoente módulo o comprimento do ciclo. Em problemas de dígitos, escreva o número de duas casas como $10a+b$ para transformar o enunciado em equações.`},
+        {title:'7. Extremal e prova por contradição',body:R`O <em>princípio extremal</em> começa escolhendo o menor ou maior elemento e usando essa escolha para limitar os demais. A prova por contradição assume que uma afirmação é falsa e deriva um absurdo. Também é importante distinguir uma condição <em>necessária</em> de uma <em>suficiente</em>. Testar exemplos ajuda a descobrir a solução, mas não substitui a prova.`},
+        {title:'8. Plano de resolução olímpica',body:R`(1) Reescreva as condições. (2) Teste casos pequenos. (3) Procure simetria, paridade, restos, gavetas ou um invariante. (4) Faça a contagem por casos mutuamente exclusivos. (5) Justifique por que o resultado não pode ser menor ou maior; quando o problema pede um mínimo garantido, mostre também um exemplo que quase atinja o limite.`}
+      ],
+      formulas:[
+        [R`\left\lceil\frac{N}{k}\right\rceil`,'Mínimo garantido em alguma gaveta'],
+        [R`\neg Q\Rightarrow\neg P`,'Contrapositiva de $P\Rightarrow Q$'],
+        [R`|A\cup B|=|A|+|B|-|A\cap B|`,'Inclusão-exclusão'],
+        [R`\binom nk=\frac{n!}{k!(n-k)!}`,'Combinação'],
+        [R`a\equiv b\pmod m`,'Congruência modular'],
+        [R`1+3+\cdots +(2n-1)=n^2`,'Soma dos ímpares consecutivos'],
+        [R`\sum_{v\in V}\deg(v)=2|E|`,'Lema do aperto de mãos'],
+        [R`\text{caminhos}=\binom{r+s}{r}`,'Caminhos em grade sem retroceder']
+      ],
+      examples:[
+        {title:'Encontrar a gaveta correta',problem:R`Por que escolher $13$ pessoas garante duas nascidas no mesmo mês?`,steps:[R`Há $12$ meses possíveis, usados como gavetas.`,R`Associe cada pessoa à gaveta de seu mês de nascimento.`,R`Se houvesse no máximo uma pessoa por mês, teríamos no máximo $12$ pessoas; a décima terceira força uma repetição.`],result:R`Pelo princípio das gavetas, $\boxed{\text{duas pessoas}}$ compartilham o mês.`},
+        {title:'Detectar uma impossibilidade',problem:R`Partindo de $1$ e somando apenas números pares, é possível chegar a $20$?`,steps:[R`O número inicial, $1$, é ímpar.`,R`Somar um par mantém a paridade do valor atual.`,R`Portanto, todos os valores alcançáveis são ímpares; $20$ é par.`],result:R`É $\boxed{\text{impossível}}$: a paridade é um invariante.`},
+        {title:'Contar sem repetir',problem:R`Quantos caminhos mínimos de uma esquina até outra em uma malha $3\times2$, andando apenas para direita e cima?`,steps:[R`Cada caminho tem exatamente $3$ passos para a direita e $2$ para cima.`,R`Existem $5$ posições possíveis para os passos.`,R`Escolha quais $2$ posições serão de subida: $\binom52=10$.`],result:R`Existem $\boxed{10}$ caminhos mínimos.`},
+        {title:'Usar a simetria',problem:R`Cinco colegas diferentes formam uma fila. Em quantas ordens Ana aparece antes de Beto?`,steps:[R`Sem restrições, há $5!=120$ filas.`,R`Para cada fila com Ana antes de Beto, troque apenas a posição dos dois; obtém-se uma fila com Beto antes de Ana.`,R`Esse emparelhamento é um a um; portanto, metade das filas satisfaz a condição.`],result:R`São $\boxed{60}$ filas.`}
+      ],
+      references:[
+        {title:'OBMEP — Provas e soluções oficiais (consulta e comparação de estratégias)',url:'https://www.obmep.org.br/provas.htm'},
+        {title:'OBMEP — Banco de questões e materiais de preparação',url:'https://www.obmep.org.br/banco.htm'}
+      ],
+      quiz:[]
+    },
+    {
       id:'cinematica', area:'fis', icon:'🚀', title:'Cinemática', short:'Movimento uniforme, movimento uniformemente variado, queda livre e lançamento oblíquo.', level:'Movimento e gráficos',
       intuition:R`A cinemática descreve como os corpos se movem sem investigar, inicialmente, as causas desse movimento. Posição, deslocamento, velocidade e aceleração permitem organizar situações de trânsito, quedas e lançamentos em equações previsíveis.`,
       theory:[
@@ -430,7 +467,8 @@
         {q:'Uma onda se propaga a 24 m/s com frequência de 6 Hz. O comprimento de onda é:',options:[R`$4\,\text{m}$`,R`$18\,\text{m}$`,R`$30\,\text{m}$`,R`$144\,\text{m}$`],correct:0,why:R`Pela relação $v=\lambda f$, temos $\lambda=v/f=24/6=4\,\text{m}$.`},
         {q:'Em uma onda estacionária, os nós são pontos de:',options:['Amplitude máxima.','Amplitude nula.','Velocidade de propagação infinita.','Frequência zero em todos os casos.'],correct:1,why:R`Nós são pontos que permanecem com deslocamento resultante nulo, enquanto os ventres são pontos de amplitude máxima.`}
       ]
-    }
+    },
+
   ];
 
   const STORAGE_KEY = 'exataslab-study-v3';
@@ -663,7 +701,7 @@
   });
 
   /* =========================================================
-     EXATASLAB ADAPTATIVO — BANCO DE 300 QUESTÕES + REVISÃO
+     EXATASLAB ADAPTATIVO — BANCO DE 325 QUESTÕES + REVISÃO
      Construído sobre a estrutura de TOPICS e o motor SPA já existente.
      Cada trilha recebe 5 famílias de raciocínio x 5 variações = 25 questões.
      ========================================================= */
@@ -674,6 +712,10 @@
   let elPracticeCurrent = null;
   let elPracticeChoice = null;
   let elPracticeSubmitted = false;
+  let elPracticeExcludeId = null; // exercício original que solicitou reforço
+  let elPracticePreviousId = null; // impede repetição imediata
+  let elPracticePreviousAnswer = null; // evita mesmo resultado quando houver alternativa
+  let elPracticeTargetSkill = null; // aproxima o reforço da habilidade equivocada
 
   const elFmt = (n, digits=2) => Number(Number(n).toFixed(digits)).toString().replace('.', ',');
   const elTexFmt = (n, digits=2) => elFmt(n,digits).replace(',', String.raw`{,}`);
@@ -698,7 +740,44 @@
     return {id:`${topicId}-Q${String(index+1).padStart(2,'0')}`,q:stem,options:selected,correct:position,why:solution,level:index<5?'Análise conceitual':index<15?'Raciocínio aplicado':'Desafio de vestibular'};
   }
 
+
+  // Questões autorais, sem transcrição de itens oficiais da OBMEP.
+  // Cinco conjuntos de cinco problemas de estratégias diferentes; IDs estáveis logica-Q01..Q25.
+  const EL_LOGICA_ITEMS = [
+    {skill:'Princípio das gavetas · meses',q:R`Em um grupo, todas as pessoas nasceram em um dos 12 meses do ano. Qual é o MENOR número de pessoas que garante que pelo menos duas nasceram no mesmo mês?`,a:'13',d:['12','14','24'],why:R`<ol><li>Os meses são 12 gavetas.</li><li>Com 12 pessoas, é possível colocar exatamente uma em cada mês, então não há garantia.</li><li>Com 13 pessoas, alguma das 12 gavetas recebe ao menos duas.</li><li>Logo, 13 é o menor número que <em>garante</em> a coincidência.</li></ol>`},
+    {skill:'Princípio das gavetas · cores',q:R`Uma caixa tem pelo menos dez meias de cada uma de três cores. Sem olhar, quantas meias é preciso retirar para garantir quatro meias da MESMA cor?`,a:'10',d:['4','9','12'],why:R`<ol><li>No pior caso, retiramos três de cada cor: $3+3+3=9$ meias, sem formar grupo de quatro.</li><li>A décima meia necessariamente pertence a alguma das três cores.</li><li>Essa cor passa a ter quatro meias, por gavetas.</li><li>Portanto, nove não bastam e dez garantem.</li></ol>`},
+    {skill:'Gavetas · números consecutivos',q:R`Escolhem-se números inteiros distintos de 1 a 60. Qual é a menor quantidade de escolhas que garante a presença de dois números consecutivos?`,a:'31',d:['30','32','60'],why:R`<ol><li>Divida os números em 30 pares: $(1,2),(3,4),\ldots,(59,60)$.</li><li>Com 31 escolhas, algum par fornece seus dois números consecutivos.</li><li>Com apenas 30, podemos escolher todos os ímpares, sem consecutivos.</li><li>Assim, o mínimo garantido é 31.</li></ol>`},
+    {skill:'Gavetas · pares complementares',q:R`São escolhidos inteiros distintos de 1 a 18. Quantos números devemos escolher, no mínimo, para garantir dois cuja soma seja 19?`,a:'10',d:['9','11','18'],why:R`<ol><li>Agrupe em nove pares que somam 19: $(1,18),(2,17),\ldots,(9,10)$.</li><li>Com dez escolhas, um desses nove pares fornece os dois elementos.</li><li>Com nove escolhas é possível pegar apenas $1,2,\ldots,9$, evitando a soma 19.</li><li>O mínimo é 10.</li></ol>`},
+    {skill:'Gavetas geométricas',q:R`Cinco pontos são colocados dentro de um quadrado de lado 2. Qual distância é garantidamente NÃO ultrapassada por algum par de pontos?`,a:R`$\sqrt 2$`,d:[R`$1$`,R`$2$`,R`$2\sqrt2$`],why:R`<ol><li>Divida o quadrado em quatro quadrados menores de lado 1.</li><li>Entre cinco pontos, dois pertencem à mesma região menor, usando uma atribuição consistente para pontos na fronteira.</li><li>A maior distância possível dentro de um quadrado de lado 1 é sua diagonal, $\sqrt{1^2+1^2}=\sqrt2$.</li><li>Logo algum par tem distância no máximo $\sqrt2$.</li></ol>`},
+    {skill:'Paridade · operações',q:R`Começando em 1, você pode repetir quantas vezes quiser uma das operações: somar 2 ou subtrair 4. É possível chegar exatamente a 20?`,a:'Não, porque a paridade é preservada.',d:['Sim, com dez operações.','Sim, porque 20 é múltiplo de 4.','Não, porque o número sempre diminui.'],why:R`<ol><li>O número inicial é ímpar.</li><li>Somar 2 ou subtrair 4 modifica o valor por um número par.</li><li>Portanto, a paridade permanece ímpar após qualquer sequência de operações.</li><li>Como 20 é par, alcançá-lo é impossível.</li></ol>`},
+    {skill:'Invariante · tabuleiro',q:R`De um tabuleiro $8\times8$ retiram-se dois cantos diagonalmente opostos. É possível cobrir as 62 casas restantes com dominós $1\times2$, sem sobrepor peças?`,a:'Não, pois sobram quantidades diferentes de casas de cada cor.',d:['Sim, pois 62 é par.','Sim, usando 31 dominós.','Não, pois 62 é ímpar.'],why:R`<ol><li>Pinte o tabuleiro em xadrez: são 32 casas pretas e 32 brancas.</li><li>Cantos opostos têm a mesma cor; ao retirá-los, restam 30 casas dessa cor e 32 da outra.</li><li>Cada dominó ocupa exatamente uma casa de cada cor.</li><li>Como as quantidades são diferentes, não há cobertura possível.</li></ol>`},
+    {skill:'Paridade · soma dos ímpares',q:R`Uma sequência soma os primeiros 12 inteiros positivos ímpares: $1+3+5+\cdots+23$. Qual é a soma?`,a:'144',d:['132','156','121'],why:R`<ol><li>Os primeiros $n$ ímpares somam $n^2$.</li><li>A identidade vem de adicionar ao quadrado $n^2$ a borda com $2n+1$ quadradinhos para formar $(n+1)^2$.</li><li>Para $n=12$, a soma é $12^2=144$.</li></ol>`},
+    {skill:'Invariante · graus de um grafo',q:R`Em uma rede de amizades, cada amizade liga exatamente duas pessoas. O número de pessoas que têm um número ÍMPAR de amigos é sempre:`,a:'Par.',d:['Ímpar.','Igual ao número de amizades.','Sempre múltiplo de 4.'],why:R`<ol><li>Some a quantidade de amigos de todas as pessoas.</li><li>Cada amizade é contada duas vezes, então a soma dos graus é par.</li><li>Uma soma de inteiros tem paridade igual à quantidade de parcelas ímpares.</li><li>Logo, a quantidade de pessoas com grau ímpar é par.</li></ol>`},
+    {skill:'Argumentação · contrapositiva',q:R`Considere a afirmação verdadeira: “Se um inteiro é múltiplo de 6, então é par”. Qual conclusão é logicamente garantida?`,a:'Se um inteiro é ímpar, então não é múltiplo de 6.',d:['Se é par, então é múltiplo de 6.','Se não é múltiplo de 6, então é ímpar.','Todo inteiro não múltiplo de 6 é primo.'],why:R`<ol><li>Escreva $P$: “é múltiplo de 6” e $Q$: “é par”.</li><li>A proposição dada é $P\Rightarrow Q$.</li><li>Sua contrapositiva, equivalente, é $\neg Q\Rightarrow\neg P$.</li><li>Portanto, ser ímpar implica não ser múltiplo de 6; a recíproca não é válida.</li></ol>`},
+    {skill:'Contagem · caminhos mínimos',q:R`Em uma malha quadriculada, para ir de $(0,0)$ a $(4,4)$ por um caminho mínimo, movendo-se apenas para cima ou para a direita, quantos caminhos existem?`,a:'70',d:['16','35','256'],why:R`<ol><li>Todo caminho mínimo tem exatamente quatro passos para a direita e quatro para cima.</li><li>São oito passos, bastando escolher as quatro posições dos passos para a direita.</li><li>O total é $\binom84=\frac{8!}{4!4!}=70$.</li></ol>`},
+    {skill:'Contagem · dígitos distintos',q:R`Quantos números pares de três algarismos distintos podem ser escritos usando somente os dígitos $0,1,2,3,4$?`,a:'30',d:['24','36','48'],why:R`<ol><li>Se a unidade é 0, a centena tem quatro escolhas ($1$ a $4$) e a dezena, três: $4\cdot3=12$.</li><li>Se a unidade é 2 ou 4, há duas escolhas para a unidade, três para a centena (não pode ser 0 nem repetir) e três para a dezena: $2\cdot3\cdot3=18$.</li><li>Os casos não se sobrepõem; total $12+18=30$.</li></ol>`},
+    {skill:'Contagem geométrica · quadrados',q:R`Quantos quadrados com lados acompanhando as linhas da malha há em um retângulo formado por 2 linhas e 5 colunas de quadradinhos unitários?`,a:'14',d:['10','12','20'],why:R`<ol><li>Quadrados $1\times1$: há $2\cdot5=10$.</li><li>Quadrados $2\times2$: há $(2-1)(5-1)=4$.</li><li>Não cabem quadrados maiores porque a altura da malha é 2.</li><li>Total: $10+4=14$.</li></ol>`},
+    {skill:'Inclusão-exclusão',q:R`Entre os inteiros de 1 a 100, quantos são múltiplos de 3 OU de 5 (incluindo os múltiplos de ambos)?`,a:'47',d:['53','46','33'],why:R`<ol><li>Múltiplos de 3: $\lfloor100/3\rfloor=33$.</li><li>Múltiplos de 5: $\lfloor100/5\rfloor=20$.</li><li>Contados duas vezes: múltiplos de 15, $\lfloor100/15\rfloor=6$.</li><li>Pela inclusão-exclusão: $33+20-6=47$.</li></ol>`},
+    {skill:'Simetria · permutações',q:R`Cinco pessoas diferentes formam uma fila aleatória. Em quantas ordenações Ana aparece antes de Beto?`,a:'60',d:['24','120','30'],why:R`<ol><li>O total de filas é $5!=120$.</li><li>Trocar Ana e Beto estabelece uma correspondência um a um entre filas em que Ana vem primeiro e filas em que Beto vem primeiro.</li><li>Metade das filas atende à condição: $120/2=60$.</li></ol>`},
+    {skill:'Padrões · potência modular',q:R`Qual é o algarismo das unidades de $7^{2026}$?`,a:'9',d:['1','3','7'],why:R`<ol><li>As unidades das potências de 7 repetem $7,9,3,1$ em ciclos de quatro.</li><li>Dividindo $2026$ por $4$, obtemos resto $2$.</li><li>O segundo termo do ciclo é 9, portanto $7^{2026}$ termina em 9.</li></ol>`},
+    {skill:'Aritmética · inversão de dígitos',q:R`Um número de dois algarismos tem soma dos dígitos igual a 11. Ao inverter seus algarismos, o número diminui 27. Qual é o número original?`,a:'74',d:['47','83','65'],why:R`<ol><li>Escreva o número como $10a+b$, com dezenas $a$ e unidades $b$.</li><li>A soma é $a+b=11$. A diferença para o invertido é $(10a+b)-(10b+a)=9(a-b)=27$.</li><li>Assim, $a-b=3$ e $a+b=11$. Somando: $2a=14$, logo $a=7$, $b=4$.</li><li>O número é 74 e o invertido é 47; a diferença é 27.</li></ol>`},
+    {skill:'Séries · soma dos ímpares',q:R`Qual é a soma de todos os inteiros ímpares positivos menores que 100?`,a:'2500',d:['2450','2550','5000'],why:R`<ol><li>Os ímpares menores que 100 são $1,3,5,\ldots,99$.</li><li>Há $50$ termos, pois $99=2\cdot50-1$.</li><li>A soma dos primeiros $n$ ímpares é $n^2$, então $50^2=2500$.</li></ol>`},
+    {skill:'Argumentação · amizade e Ramsey',q:R`Em um grupo de seis pessoas, cada par de pessoas ou se conhece ou não se conhece. Qual afirmação é SEMPRE verdadeira?`,a:'Existem três que se conhecem mutuamente ou três que são mutuamente desconhecidas.',d:['Só com sete pessoas podemos garantir isso.','Sempre há três pessoas que se conhecem mutuamente.','Sempre há três pessoas que são mutuamente desconhecidas.'],why:R`<ol><li>Escolha uma pessoa A. Entre as outras cinco, pelo princípio das gavetas, A conhece pelo menos três ou desconhece pelo menos três.</li><li>Se A conhece B, C e D, e algum par entre B, C e D se conhece, esse par junto com A forma um trio de conhecidos. Se nenhum par se conhece, B, C e D são três mutuamente desconhecidos.</li><li>Se A desconhece B, C e D, e algum par entre B, C e D também se desconhece, esse par e A formam três desconhecidos. Caso contrário, B, C e D se conhecem mutuamente.</li><li>Logo, em todos os casos existe um dos dois tipos de trio. O resultado vale para seis pessoas.</li></ol>`},
+    {skill:'Contagem · blocos consecutivos',q:R`De quantas maneiras podemos ordenar cinco livros todos diferentes em uma prateleira se dois livros específicos precisam ficar juntos?`,a:'48',d:['24','60','120'],why:R`<ol><li>Trate os dois livros que precisam ficar juntos como um bloco.</li><li>Assim, ordenamos quatro objetos: o bloco e os outros três livros, em $4!=24$ ordens.</li><li>Dentro do bloco, os dois livros podem trocar de posição, em $2!=2$ ordens.</li><li>Total: $24\cdot2=48$.</li></ol>`},
+    {skill:'Combinatória · soma e complemento',q:R`Escolhem-se 11 inteiros distintos de 1 a 20. Qual propriedade é inevitável?`,a:'Dois escolhidos somam 21.',d:['Dois escolhidos somam 20.','Todos são da mesma paridade.','Pelo menos três são múltiplos de 5.'],why:R`<ol><li>Divida os 20 inteiros em dez pares complementares: $(1,20),(2,19),\ldots,(10,11)$.</li><li>Com 11 escolhidos, duas escolhas caem no mesmo par.</li><li>Os dois elementos desse par somam 21, independentemente de quais números foram escolhidos.</li></ol>`},
+    {skill:'Argumentação · mínimo de comparações',q:R`Oito atletas têm alturas todas diferentes. Comparando a altura de dois por vez, qual é o número MÍNIMO de comparações necessário para ter certeza de quem é o mais alto?`,a:'7',d:['3','4','8'],why:R`<ol><li>Para confirmar um campeão, cada um dos outros sete precisa ter perdido pelo menos uma comparação.</li><li>Uma comparação elimina no máximo um candidato ao título.</li><li>Logo, são necessárias pelo menos sete comparações.</li><li>Comparar o atual campeão com cada novo atleta usa exatamente sete, atingindo o limite.</li></ol>`},
+    {skill:'Combinatória · posições adjacentes',q:R`Em uma malha $4\times4$ de quadradinhos, de quantas maneiras diferentes um dominó $1\times2$ pode ser colocado cobrindo duas casas adjacentes horizontal ou verticalmente?`,a:'24',d:['16','20','32'],why:R`<ol><li>Na horizontal, cada uma das quatro linhas tem três posições consecutivas: $4\cdot3=12$.</li><li>Na vertical, cada uma das quatro colunas tem três posições consecutivas: mais 12.</li><li>As posições horizontais e verticais não coincidem; logo são $12+12=24$.</li></ol>`},
+    {skill:'Gavetas extremas',q:R`Qual é a menor quantidade de inteiros distintos escolhidos entre 1 e 9 que garante a presença de dois números cuja soma é 10?`,a:'6',d:['5','7','9'],why:R`<ol><li>Os pares que somam 10 são $(1,9),(2,8),(3,7),(4,6)$; o número 5 fica sozinho.</li><li>É possível escolher cinco números sem completar par, pegando um de cada par e o 5.</li><li>Ao escolher seis, forçosamente escolhemos dois elementos de um dos quatro pares.</li><li>Assim, o mínimo garantido é seis.</li></ol>`},
+    {skill:'Inclusão-exclusão · números exclusivos',q:R`Quantos inteiros de 1 a 1000 são divisíveis por EXATAMENTE um dos números 2 e 3?`,a:'501',d:['667','833','334'],why:R`<ol><li>Há $\lfloor1000/2\rfloor=500$ múltiplos de 2 e $\lfloor1000/3\rfloor=333$ múltiplos de 3.</li><li>Os $\lfloor1000/6\rfloor=166$ múltiplos de ambos não devem ser contados.</li><li>Ao somar $500+333$, cada múltiplo de 6 foi incluído duas vezes; retire duas vezes 166.</li><li>Total: $500+333-2\cdot166=501$.</li></ol>`}
+  ];
+
   const EL_BANK = {
+    logica: Array.from({length:5},()=> (v,i,id)=>{
+      const item=EL_LOGICA_ITEMS[i];
+      const q=ELQ(id,i,item.q,item.a,item.d,item.why);
+      return {...q,skill:item.skill,level:i<5?'Desafio olímpico · gavetas':i<10?'Desafio olímpico · provas':i<15?'Desafio olímpico · contagem':i<20?'Desafio olímpico · padrões':'Desafio olímpico · estratégias',source:'Questão autoral ExatasLab · inspiração em estratégias olímpicas'};
+    }),
+
     funcoes:[
       (v,i,id)=>{const k=[1,2,3,4,5][v],rad=`\\sqrt{${1+4*k}}`,alpha=`\\frac{1-${rad}}{2}`,beta=`\\frac{1+${rad}}{2}`;return ELQ(id,i,R`Uma família de funções é dada por $f_m(x)=x^2-2mx+(m+k)$, com $k=${k}$. Para quais valores reais de $m$ o gráfico intercepta o eixo $x$ em dois pontos distintos ou é tangente a ele?`,R`$m\le ${alpha}\;\text{ou}\;m\ge ${beta}$`,[R`${alpha}<m<${beta}`,R`m=${k}`,R`m\ge ${alpha}\;\text{e}\;m\le ${beta}`],R`A condição para haver raízes reais é $\Delta\ge0$. Aqui, $\Delta=(-2m)^2-4(m+k)=4(m^2-m-k)$. Logo, $m^2-m-k\ge0$. As raízes da expressão em $m$ são $\frac{1\pm\sqrt{1+4k}}2$; como a parábola abre para cima, a desigualdade vale fora do intervalo entre elas. Para dois pontos distintos, substitua $\ge$ por $>$; a igualdade corresponde à tangência.`);},
       (v,i,id)=>{const h=[-2,1,3,-4,5][v],a=[1,2,0.5,3,1.5][v],k=[5,8,4,12,7][v],shift=h<0?`x+${Math.abs(h)}`:`x-${h}`;return ELQ(id,i,R`Uma empresa modela a margem de um processo por $M(x)=-${elFmt(a)}(${shift})^2+${k}$. Sem restrições adicionais para $x$, qual é a margem máxima e em que valor de $x$ ela ocorre?`,R`Máximo ${k}, em $x=${h}$.`,[`Máximo ${k}, em $x=${-h}$.`,`Mínimo ${k}, em $x=${h}$.`,`Máximo ${elFmt(k+a)}, em $x=${h+1}$.`],R`Na forma de vértice, o coeficiente do termo quadrático é negativo; portanto, a parábola abre para baixo e o vértice é um máximo. O termo quadrático zera em $x=${h}$, logo $M(${h})=${k}$.`);},
@@ -768,8 +847,7 @@
       (v,i,id)=>{const V=[12,24,120,220,12][v],Rv=[6,12,60,110,3][v],P=V*V/Rv;return ELQ(id,i,R`Um resistor de ${Rv} Ω é submetido continuamente a uma tensão de ${V} V. Qual é a potência elétrica dissipada e qual relação a justifica?`,`${elFmt(P)} W`,[`${elFmt(V/Rv)} W`,`${elFmt(V*Rv)} W`,`${elFmt(V/Rv/Rv)} W`],R`A potência elétrica pode ser escrita como $P=VI$. Com $I=V/R$, resulta $P=\frac{V^2}{R}=\frac{${V}^2}{${Rv}}=${elFmt(P)}$ W. Não se deve confundir potência com corrente; a unidade de potência é watt, enquanto ampère mede corrente.`);},
       (v,i,id)=>{const V=[6,12,24,120,220][v],Rv=[3,6,12,60,110][v],diff=3*V*V/(4*Rv);return ELQ(id,i,R`Dois resistores idênticos de ${Rv} Ω são ligados primeiro em série e depois em paralelo à mesma fonte ideal de ${V} V. Qual é a diferença entre a potência dissipada em um resistor no caso paralelo e a potência em um resistor no caso série?`,`${elFmt(diff)} W`,[`${elFmt(V*V/Rv)} W`,`${elFmt(V*V/(4*Rv))} W`,`${elFmt(2*V*V/Rv)} W`],R`Em paralelo, cada resistor recebe a tensão total, então $P_p=V^2/R$. Em série, cada um recebe metade da tensão, logo $P_s=(V/2)^2/R=V^2/(4R)$. A diferença é $P_p-P_s=\frac{3V^2}{4R}=\frac{3(${V})^2}{4(${Rv})}=${elFmt(diff)}$ W. A potência em série é um quarto da potência individual em paralelo.`);},
       (v,i,id)=>{const r1=[2,4,5,3,6][v],r2=[6,8,10,6,12][v],r3=[3,8,10,3,4][v],req=r1+r2*r3/(r2+r3),I=12/req;return ELQ(id,i,R`Uma fonte de 12 V alimenta um resistor de ${r1} Ω em série com uma associação em paralelo de ${r2} Ω e ${r3} Ω. Qual corrente total a fonte fornece?`,`${elFmt(I,3)} A`,[`${elFmt(12/(r1+r2+r3),3)} A`,`${elFmt(12/(r1+r2),3)} A (desconsiderando o terceiro ramo)`,`${elFmt(12/(r1+r3),3)} A (desconsiderando o segundo ramo)`],R`Primeiro, reduza o paralelo: $R_p=\frac{${r2}\cdot${r3}}{${r2}+${r3}}=${elFmt(r2*r3/(r2+r3),3)}$ Ω. Depois some o resistor em série: $R_{eq}=${r1}+R_p=${elFmt(req,3)}$ Ω. A corrente total é $I=V/R_{eq}=12/${elFmt(req,3)}=${elFmt(I,3)}$ A.`);}
-    ],
-    optica:[
+    ],    optica:[
       (v,i,id)=>{const f=[10,15,20,25,30][v],p=3*f,q=1/(1/f-1/p);return ELQ(id,i,R`Uma lente convergente de distância focal ${f} cm recebe um objeto real a ${p} cm do centro óptico. Pela equação de Gauss, qual é a distância da imagem?`,`${elFmt(q)} cm`,[`${elFmt(f/2)} cm`,`${elFmt(p)} cm`,`${elFmt(2*f)} cm`],R`A equação das lentes delgadas é $\frac1f=\frac1p+\frac1q$. Logo, $\frac1q=\frac1f-\frac1{3f}=\frac{2}{3f}$ e $q=\frac{3f}{2}=${elFmt(q)}$ cm. Como $q>0$ na convenção usual para a lente convergente, a imagem é real; o objeto não está no foco.`);},
       (v,i,id)=>{const p=[20,30,40,50,60][v],q=[40,15,20,100,30][v],m=-q/p,kind=Math.abs(m)>1?'maior e invertida':'menor e invertida';return ELQ(id,i,R`Uma lente forma imagem a $q=${q}$ cm de um objeto a $p=${p}$ cm, adotando a convenção em que imagem real tem $q>0$. O que a ampliação transversal permite concluir?`,R`$m=-q/p=${elFmt(m)}$: imagem ${kind}.`,[`$m=+${elFmt(Math.abs(m))}$: imagem direita.`,`$m=${elFmt(Math.abs(m))}$: imagem sempre do mesmo tamanho.`,`A ampliação não depende de $p$ nem de $q$.`],R`A ampliação é $m=-\frac{q}{p}=-\frac{${q}}{${p}}=${elFmt(m)}$. O sinal negativo indica imagem invertida. O módulo $|m|=${elFmt(Math.abs(m))}$ compara tamanhos: se maior que 1, a imagem é ampliada; se menor que 1, é reduzida. O sinal e o módulo descrevem propriedades diferentes.`);},
       (v,i,id)=>{const ns=[1.5,1.5,1.33,2,1.6][v],si=[0.6,0.9,0.5,0.5,0.7][v],sr=si/ns;return ELQ(id,i,R`Um raio passa do ar ($n_1\approx1$) para um meio com índice de refração $n_2=${elFmt(ns,2)}$. O seno do ângulo incidente é $\sin i=${elFmt(si)}$. Qual é o seno do ângulo refratado?`,elFmt(sr,4),[elFmt(si*ns,4),elFmt(ns/si,4),elFmt(1-sr,4)],R`A lei de Snell fornece $n_1\sin i=n_2\sin r$. Como $n_1\approx1$, $\sin r=\frac{\sin i}{n_2}=\frac{${elFmt(si)}}{${elFmt(ns,2)}}=${elFmt(sr,4)}$. Ao entrar em meio de maior índice, o raio se aproxima da normal; o seno refratado fica menor que o seno incidente.`);},
@@ -1056,7 +1134,7 @@
   renderNav=function(){
     elBaseRenderNav();
     const nav=document.getElementById('mainNav');
-    if(nav&&!nav.querySelector('[data-topic="pratica"]'))nav.insertAdjacentHTML('beforeend',`<div class="side-label">Prática adaptativa</div><button class="nav-btn ${currentView==='pratica'?'active':''}" data-topic="pratica"><span class="nav-icon">🎯</span><span>Simulados e prática</span><span class="nav-num">${elErrorBank.length?elErrorBank.length+' !':'300'}</span></button>`);
+    if(nav&&!nav.querySelector('[data-topic="pratica"]'))nav.insertAdjacentHTML('beforeend',`<div class="side-label">Prática adaptativa</div><button class="nav-btn ${currentView==='pratica'?'active':''}" data-topic="pratica"><span class="nav-icon">🎯</span><span>Simulados e prática</span><span class="nav-num">${elErrorBank.length?elErrorBank.length+' !':String(allQuizCount())}</span></button>`);
   };
 
   const elBaseRenderDashboard=renderDashboard;
@@ -1067,14 +1145,14 @@
     const view=document.getElementById('view');
     if(view&&!view.querySelector('#elPracticePromo')){
       const stat=view.querySelector('.stat-grid');
-      if(stat)stat.insertAdjacentHTML('afterend',`<section class="callout" id="elPracticePromo" style="margin-top:15px"><div class="callout-icon">🧠</div><div style="flex:1"><strong>Prática adaptativa · 300 questões</strong><p>25 desafios por trilha, sorteio por assunto e revisão espaçada das questões em que você já errou. ${elErrorBank.length?`Seu banco contém ${elErrorBank.length} erro(s) registrado(s).`:'As questões que você errar serão guardadas neste navegador.'}</p></div><button class="btn primary" data-topic="pratica">Abrir prática →</button></section>`);
+      if(stat)stat.insertAdjacentHTML('afterend',`<section class="callout" id="elPracticePromo" style="margin-top:15px"><div class="callout-icon">🧠</div><div style="flex:1"><strong>Prática adaptativa · 325 questões</strong><p>25 desafios por trilha, sorteio por assunto e revisão espaçada das questões em que você já errou. ${elErrorBank.length?`Seu banco contém ${elErrorBank.length} erro(s) registrado(s).`:'As questões que você errar serão guardadas neste navegador.'}</p></div><button class="btn primary" data-topic="pratica">Abrir prática →</button></section>`);
     }
   };
 
   function elRenderRemediation(t){
     const errs=elTopicErrors(t.id);if(!errs.length)return '';
     const shown=errs.slice(0,3);
-    return `<section class="el-review" id="elRemediation"><div class="el-review-head"><span class="el-review-icon">🔍</span><div><h2>Ponto Cego Identificado — Revisão Baseada no seu Erro Anterior</h2><p class="el-review-sub">Estas questões foram registradas quando sua resposta ficou incorreta. Retome o raciocínio e pratique novamente para consolidar o conceito.</p></div></div>${shown.map(entry=>{const found=elGetQuestionById(entry.questionId);if(!found)return '';const q=found.q,correct=q.options[q.correct],chosen=entry.chosen>=0&&entry.chosen<q.options.length?q.options[entry.chosen]:'não registrada';return `<article class="el-error-item"><div class="el-practice-meta"><span class="el-status">${entry.status==='scheduled'?`Revisão agendada · ${elDate(entry.dueAt)}`:'Reforço prioritário'}</span><span class="el-status">${elEsc(t.title)} · ${q.id.slice(-3)}</span></div><div class="el-error-q">Enunciado original</div><div class="problem">${q.q}</div><div class="el-error-answer"><strong>Resposta que você marcou:</strong> ${chosen}<br><strong>Gabarito:</strong> ${correct}<br><strong>Resolução guiada:</strong> ${q.why}</div><div class="el-practice-actions"><button class="btn small-btn primary" data-action="practice-topic" data-id="${t.id}">Resolver outra questão desta trilha</button><button class="btn small-btn" data-action="error-clear" data-id="${q.id}">Remover do banco de erros</button></div></article>`;}).join('')}${errs.length>shown.length?`<p class="el-muted-small" style="margin-top:12px">Mais ${errs.length-shown.length} questão(ões) desta trilha permanecem no banco de erros.</p>`:''}<div class="el-practice-actions"><button class="btn" data-action="practice-errors">Revisar todos os erros (${elErrorBank.length})</button></div></section>`;
+    return `<section class="el-review" id="elRemediation"><div class="el-review-head"><span class="el-review-icon">🔍</span><div><h2>Ponto Cego Identificado — Revisão Baseada no seu Erro Anterior</h2><p class="el-review-sub">Estas questões foram registradas quando sua resposta ficou incorreta. Retome o raciocínio e pratique novamente para consolidar o conceito.</p></div></div>${shown.map(entry=>{const found=elGetQuestionById(entry.questionId);if(!found)return '';const q=found.q,correct=q.options[q.correct],chosen=entry.chosen>=0&&entry.chosen<q.options.length?q.options[entry.chosen]:'não registrada';return `<article class="el-error-item"><div class="el-practice-meta"><span class="el-status">${entry.status==='scheduled'?`Revisão agendada · ${elDate(entry.dueAt)}`:'Reforço prioritário'}</span><span class="el-status">${elEsc(t.title)} · ${q.id.slice(-3)}</span></div><div class="el-error-q">Enunciado original</div><div class="problem">${q.q}</div><div class="el-error-answer"><strong>Resposta que você marcou:</strong> ${chosen}<br><strong>Gabarito:</strong> ${correct}<br><strong>Resolução guiada:</strong> ${q.why}</div><div class="el-practice-actions"><button class="btn small-btn primary" data-action="practice-topic" data-id="${q.id}">Resolver outra questão desta trilha</button><button class="btn small-btn" data-action="error-clear" data-id="${q.id}">Remover do banco de erros</button></div></article>`;}).join('')}${errs.length>shown.length?`<p class="el-muted-small" style="margin-top:12px">Mais ${errs.length-shown.length} questão(ões) desta trilha permanecem no banco de erros.</p>`:''}<div class="el-practice-actions"><button class="btn" data-action="practice-errors">Revisar todos os erros (${elErrorBank.length})</button></div></section>`;
   }
   const elBaseRenderTopic=renderTopic;
   renderTopic=function(t){
@@ -1106,20 +1184,42 @@
     }
     return TOPICS.flatMap(t=>t.quiz.map((q,index)=>({topic:t,index,q})));
   }
+  function elQuestionAnswer(q){return String(q.options[q.correct]).replace(/\$/g,'').replace(/\s+/g,'').trim();}
+  function elQuestionFamily(x){return x.topic.id==='logica'?`logica:estrategia-${Math.floor(x.index/5)}`:(x.q.skill || `${x.topic.id}:familia-${Math.floor(x.index/5)}`);}
   function elPickPractice(){
     const pool=elBuildPracticePool();
     if(!pool.length){elPracticeCurrent=null;elPracticeChoice=null;elPracticeSubmitted=false;renderPractice();return;}
-    let unseen=pool.filter(x=>!state.practiceSeen.includes(x.q.id));
-    if(!unseen.length){state.practiceSeen=[];unseen=pool;}
-    // Priorize os erros vencidos quando o filtro de revisão estiver ativo.
+    // Nunca repetir imediatamente a mesma questão se existe qualquer alternativa no filtro.
+    let eligible=pool.filter(x=>x.q.id!==elPracticePreviousId&&x.q.id!==elPracticeExcludeId);
+    if(!eligible.length)eligible=pool.filter(x=>x.q.id!==elPracticePreviousId);
+    if(!eligible.length)eligible=pool.filter(x=>x.q.id!==elPracticeExcludeId);
+    if(!eligible.length)eligible=pool; // banco de erros pode conter somente um item
+    // Revisão após erro: preferir a mesma habilidade, mas enunciado diferente.
+    if(elPracticeTargetSkill){
+      const related=eligible.filter(x=>elQuestionFamily(x)===elPracticeTargetSkill);
+      if(related.length)eligible=related;
+    }
+    let unseen=eligible.filter(x=>!state.practiceSeen.includes(x.q.id));
+    if(!unseen.length){
+      // Recomeçar o ciclo de questões só após utilizar as disponíveis.
+      state.practiceSeen=state.practiceSeen.filter(id=>!eligible.some(x=>x.q.id===id));
+      unseen=eligible;
+    }
     if(elPracticeFilter==='errors'){
       const due=unseen.filter(x=>!x.error||x.error.status==='learning'||(x.error.dueAt||0)<=Date.now());
       if(due.length)unseen=due;
-      unseen.sort((a,b)=>(a.error?.dueAt||0)-(b.error?.dueAt||0));
-      const top=unseen.slice(0,Math.min(5,unseen.length));unseen=top;
+      const earliest=Math.min(...unseen.map(x=>x.error?.dueAt||0));
+      const priority=unseen.filter(x=>(x.error?.dueAt||0)===earliest);
+      if(priority.length)unseen=priority;
     }
+    // Preferência (não regra absoluta): evitar a mesma resposta matemática consecutiva.
+    const varied=elPracticePreviousAnswer===null?[]:unseen.filter(x=>elQuestionAnswer(x.q)!==elPracticePreviousAnswer);
+    if(varied.length)unseen=varied;
     const chosen=unseen[Math.floor(Math.random()*unseen.length)];
     elPracticeCurrent={topicId:chosen.topic.id,index:chosen.index,questionId:chosen.q.id};
+    elPracticePreviousId=chosen.q.id;
+    elPracticePreviousAnswer=elQuestionAnswer(chosen.q);
+    elPracticeTargetSkill=null;elPracticeExcludeId=null;
     elPracticeChoice=null;elPracticeSubmitted=false;
     state.practiceSeen.push(chosen.q.id);if(state.practiceSeen.length>500)state.practiceSeen=state.practiceSeen.slice(-300);
     saveState();renderPractice();
@@ -1129,7 +1229,7 @@
     const dueErrors=elErrorBank.filter(e=>e.status==='learning'||(e.dueAt||0)<=Date.now()).length;
     const scheduled=elErrorBank.filter(e=>e.status==='scheduled'&&(e.dueAt||0)>Date.now()).length;
     const stats=state.practiceStats||{attempted:0,correct:0};
-    const filterOptions=`<option value="all" ${elPracticeFilter==='all'?'selected':''}>Todas as trilhas · 300 questões</option><option value="errors" ${elPracticeFilter==='errors'?'selected':''}>Banco de erros · ${elErrorBank.length} registradas</option>`+TOPICS.map(t=>`<option value="${t.id}" ${elPracticeFilter===t.id?'selected':''}>${t.area==='fis'?'Física':'Matemática'} · ${elEsc(t.title)}</option>`).join('');
+    const filterOptions=`<option value="all" ${elPracticeFilter==='all'?'selected':''}>Todas as trilhas · 325 questões</option><option value="errors" ${elPracticeFilter==='errors'?'selected':''}>Banco de erros · ${elErrorBank.length} registradas</option>`+TOPICS.map(t=>`<option value="${t.id}" ${elPracticeFilter===t.id?'selected':''}>${t.area==='fis'?'Física':'Matemática'} · ${elEsc(t.title)}</option>`).join('');
     let questionHtml='';
     if(elPracticeCurrent){const t=topicById(elPracticeCurrent.topicId),q=t?.quiz[elPracticeCurrent.index];if(q){
       const err=elFindError(q.id);questionHtml=`<div class="el-practice-card"><div class="el-practice-meta"><span class="area-tag ${t.area==='fis'?'physics':'math'}">${t.area==='fis'?'Física':'Matemática'}</span><span class="el-status">${elEsc(t.title)}</span><span class="el-status">Questão ${String(elPracticeCurrent.index+1).padStart(2,'0')}/25</span><span class="el-status">${q.level}</span>${err?`<span class="el-status">${err.status==='scheduled'?`Revisão · ${elDate(err.dueAt)}`:'Já errou antes'}</span>`:''}</div>${q.skill?`<div class="el-question-skill"><span>Habilidade: ${elEsc(q.skill)}</span></div>`:''}<div class="el-practice-question">${q.q}</div><div class="el-practice-options">${q.options.map((op,j)=>{let cls='option';if(elPracticeSubmitted&&j===q.correct)cls+=' correct';else if(elPracticeSubmitted&&j===elPracticeChoice&&j!==q.correct)cls+=' incorrect';return `<button class="${cls}" data-practice-choice="${j}" ${elPracticeSubmitted?'disabled':''}><span class="option-letter">${'ABCD'[j]}</span><span>${op}</span></button>`;}).join('')}</div>${elPracticeSubmitted?`<div class="el-practice-feedback ${elPracticeChoice===q.correct?'good':'bad'}"><strong>${elPracticeChoice===q.correct?'Resposta correta!':'Resposta incorreta — compare seu raciocínio ao gabarito.'}</strong><p><strong>Gabarito ${'ABCD'[q.correct]}:</strong> ${q.options[q.correct]}</p><div>${q.why}</div>${elFindError(q.id)?.status==='scheduled'?`<p class="el-muted-small">Nova revisão agendada para ${elDate(elFindError(q.id).dueAt)}.</p>`:''}</div>`:''}<div class="el-practice-actions">${!elPracticeSubmitted?'<span class="el-muted-small">Escolha uma alternativa; a correção e a resolução aparecem imediatamente.</span>':'<span class="el-muted-small">A questão foi registrada no seu histórico de prática.</span>'}<button class="btn primary" data-action="practice-next">${elPracticeSubmitted?'Próxima questão aleatória →':'Pular e sortear outra →'}</button></div></div>`;
@@ -1178,7 +1278,17 @@
     if(action==='practice-next'){elPickPractice();return;}
     if(action==='practice-errors'){elPracticeFilter='errors';elPracticeCurrent=null;elPracticeChoice=null;elPracticeSubmitted=false;navigate('pratica');return;}
     if(action==='practice-all'){elPracticeFilter='all';elPracticeCurrent=null;navigate('pratica');return;}
-    if(action==='practice-topic'){elPracticeFilter=id;elPracticeCurrent=null;navigate('pratica');return;}
+    if(action==='practice-topic'){
+      const source=elGetQuestionById(id);
+      if(!source){showToast('Não foi possível localizar a questão de origem.');return;}
+      elPracticeFilter=source.topic.id;
+      elPracticeExcludeId=source.q.id;
+      elPracticeTargetSkill=elQuestionFamily({topic:source.topic,index:source.index,q:source.q});
+      elPracticePreviousAnswer=elQuestionAnswer(source.q);
+      elPracticeCurrent=null;elPracticeChoice=null;elPracticeSubmitted=false;
+      // Evita que a tela de prática escolha de novo a questão recém-errada.
+      navigate('pratica');return;
+    }
     if(action==='error-clear'){elDropError(id);renderApp();showToast('Questão removida do banco de erros.');return;}
     if(action==='error-clear-all'){elErrorBank=[];elSaveErrors();renderApp();showToast('Banco de erros limpo.');return;}
     elBaseHandleAction(action,id);
@@ -1270,7 +1380,7 @@
   // Exportação preserva o banco de erros como uma chave distinta.
   function elExportProgress(){
     try{
-      const payload={app:'ExatasLab',schemaVersion:EL_BACKUP_VERSION,questionBankRevision:'functions-2026-v2',exportedAt:new Date().toISOString(),
+      const payload={app:'ExatasLab',schemaVersion:EL_BACKUP_VERSION,questionBankRevision:'logic-2026-v1',exportedAt:new Date().toISOString(),
         storage:{[STORAGE_KEY]:JSON.parse(JSON.stringify(state)),[EL_ERROR_KEY]:JSON.parse(JSON.stringify(elErrorBank))}};
       const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');
@@ -1283,7 +1393,7 @@
     if(!value||value.app!=='ExatasLab'||value.schemaVersion!==EL_BACKUP_VERSION||!value.storage||typeof value.storage!=='object')throw new Error('Arquivo não é um backup ExatasLab compatível.');
     const raw=value.storage[STORAGE_KEY],rawErrors=value.storage[EL_ERROR_KEY];
     if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Array.isArray(rawErrors))throw new Error('Os dados de estudo ou erros estão ausentes.');
-    const functionBankMatches=value.questionBankRevision==='functions-2026-v2';
+    const functionBankMatches=['functions-2026-v2','logic-2026-v1'].includes(value.questionBankRevision);
     const validTopics=new Set(TOPICS.map(t=>t.id));
     const completed=Array.isArray(raw.completed)?[...new Set(raw.completed.filter(x=>validTopics.has(x)))]:[];
     const answers={};
@@ -1347,7 +1457,7 @@
       elPracticeCurrent=null;elPracticeFilter='all';elPracticeChoice=null;elPracticeSubmitted=false;
       document.documentElement.dataset.theme=state.theme;
       document.getElementById('themeToggle').textContent=state.theme==='dark'?'☼':'☾';
-      navigate('desempenho');showToast(parsed.questionBankRevision==='functions-2026-v2'?'Progresso importado com sucesso!':'Backup importado! Respostas antigas de Álgebra foram ignoradas por segurança.');
+      navigate('desempenho');showToast(['functions-2026-v2','logic-2026-v1'].includes(parsed.questionBankRevision)?'Progresso importado com sucesso!':'Backup importado! Respostas antigas de Álgebra foram ignoradas por segurança.');
     }catch(err){console.error('Importação de backup:',err);showToast(err.message||'Arquivo JSON inválido.');}
     finally{elBackupInput.value='';}
   });
@@ -1366,7 +1476,7 @@
     saveState();
   };
 
-  // Roteamento SPA mantém intactos o modo de prática e as 12 trilhas.
+  // Roteamento SPA mantém intactos o modo de prática e as 13 trilhas.
   const elEvolutionRenderNav=renderNav;
   renderNav=function(){
     elEvolutionRenderNav();const nav=document.getElementById('mainNav');
