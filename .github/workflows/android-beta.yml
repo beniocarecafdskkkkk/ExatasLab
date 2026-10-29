@@ -77,6 +77,13 @@ jobs:
           print("Arquivos web preparados para o APK.")
           PY
 
+      - name: Verificar integridade do pacote
+        run: |
+          python3 android/verify_bundle.py
+          for file in android/app/src/main/assets/*.js; do
+            node --check "$file"
+          done
+
       - name: Compilar APK de teste
         run: gradle --no-daemon -p android :app:assembleDebug
 
