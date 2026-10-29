@@ -1,26 +1,80 @@
-# Publicação automática do ExatasLab no Cloudflare Workers
+# ExatasLab — Fluxo de publicacao com aprovacao humana
 
-- Worker existente: `shy-wood-d0a3`.
-- URL: `https://shy-wood-d0a3.kauanatanael673.workers.dev/`.
-- Repositório privado; branch beta: `desenvolvimento/exataslab-4-0`. Não alterar a `main`.
+**Status:** preparacao para conectar o Worker existente. O GitHub esta pronto; configure o Cloudflare conforme abaixo.
 
-## Primeiro uso
+## Branches
 
-1. A GitHub Action `seed-public-site.yml` recupera a página pública atual e o APK original, valida os arquivos e grava a pasta `site-public/` na branch beta.
-2. **Espere a execução ficar verde e confira a existência de `site-public/index.html` e `site-public/downloads/ExatasLab-4.0-Beta.apk`.**
-3. Cloudflare > Workers & Pages > `shy-wood-d0a3` > Settings > Builds > Connect.
-4. Repository: `beniocarecafdskkkkk/ExatasLab`. Production branch: `desenvolvimento/exataslab-4-0`.
-5. Disable builds: OFF. Root directory: raiz do repositório.
-6. **Build command**: `node scripts/build-public-site.mjs`
-7. **Deploy command**: `npx wrangler deploy`
-8. Clique em Connect. Se a conexão não disparar o primeiro build, um commit novo na branch beta iniciará a publicação.
+| Branch | Funcao | Publica na internet? |
+|---|---|---|
+| `desenvolvimento/exataslab-4-0` | Desenvolvimento + demos automaticas em ZIP | **Nao** (somente depois de alterar a branch de producao no Cloudflare) |
+| `publicacao/exataslab` | Versoes aprovadas | **Sim**, pelo Cloudflare Workers Builds |
+| `main` | Codigo estavel legado, preservado | Nao |
 
-O script recusa o deploy se faltarem página, JS, ícones ou APK, ou se o SHA-256 do APK não corresponder ao checksum.
+O Worker existente e `shy-wood-d0a3`, endereco:
+`https://shy-wood-d0a3.kauanatanael673.workers.dev/`.
 
-## Atualizações
+## Configurar Cloudflare (obrigatorio)
 
-Edite `index.html` ou os arquivos `.js` da raiz e envie um commit na branch beta. O build copia tudo para `dist/app/` e publica no mesmo endereço. Para mudar a página de divulgação, edite `site-public/index.html`.
+No painel Cloudflare > Workers & Pages > `shy-wood-d0a3` > **Settings > Builds**, configure o repositório `beniocarecafdskkkkk/ExatasLab`:
 
-O APK de `site-public/downloads/` permanece fixo até ser substituído intencionalmente. Atualizá-lo exige conferir assinatura, versão e SHA-256. O APK atual é de depuração e novas assinaturas podem exigir reinstalação; exporte backups antes.
+- **Production branch:** `publicacao/exataslab` (NAO use `desenvolvimento/exataslab-4-0`).
+- **Build command:** `node scripts/build-public-site.mjs`.
+- **Deploy command:** `npx wrangler deploy`.
+- **Root directory:** raiz do repositório.
+- **Disable builds:** desligado.
 
-`seed-public-site.yml` serve só para a importação inicial dos arquivos do site antigo e um artefato GitHub Actions com prazo de expiração; não precisa ser executado novamente.
+Se já conectou a branch de desenvolvimento, altere a branch em **Settings > Builds > Branch control**, antes de continuar editando o aplicativo. Sem essa alteração, pushes de desenvolvimento ainda podem atualizar o site público.
+
+Pode habilitar previews para outras branches com o comando `npx wrangler preview`, que nao deve promover a preview para producao.
+
+## Como chegam as demos ao computador
+
+Toda atualização relevante na branch `desenvolvimento/exataslab-4-0` dispara o workflow GitHub Actions `demo-review.yml`, que:
+
+1. Roda `node scripts/build-public-site.mjs`, valida recursos e JavaScript.
+2. Gera `ExatasLab-DEMO-para-aprovar` para baixar em ZIP.
+3. Inclui o site, `INICIAR-DEMO-LINUX.sh`, relatorio do que mudou e checklist de revisao.
+4. Nao faz deploy do site publico.
+
+Para baixar manualmente: https://github.com/beniocarecafdskkkkk/ExatasLab/actions/workflows/demo-review.yml
+Abra a última execução verde, baixe o artefato e extraia-o, depois rode `bash INICIAR-DEMO-LINUX.sh`.
+
+### Recebimento automático opcional no Pop!_OS
+
+Depois de baixar uma demo e extrair, instale **GitHub CLI** e faça login na sua conta privada:
+
+```bash
+sudo apt update && sudo apt install gh
+gh auth login
+bash RECEBER-DEMO-LINUX.sh --instalar
+```
+
+O receptor usa um timer pessoal do systemd para verificar novas demos a cada 30 minutos e baixar o pacote para `~/Downloads/ExatasLab-Demos/<run-id>/`.
+Ele nao publica, nem executa a demo automaticamente. O app precisa ser aberto pelo usuario. Para desativar:
+
+```bash
+bash RECEBER-DEMO-LINUX.sh --desativar
+```
+
+Se o arquivo original nao estiver disponivel, a copia do receptor fica em `~/.local/share/exataslab/receber-demo-linux.sh` e aceita `--desativar`.
+
+## Como aprovar uma versao
+
+1. Teste a demo e confira `RELATORIO-DA-VERSAO.txt` e `COMO-AVALIAR.md`.
+2. **Se aprovar**, crie uma PR com base `publicacao/exataslab` e compare `desenvolvimento/exataslab-4-0`:
+   https://github.com/beniocarecafdskkkkk/ExatasLab/compare/publicacao/exataslab...desenvolvimento/exataslab-4-0?expand=1
+3. Revise os arquivos e clique **Merge pull request** somente quando autorizar.
+4. Cloudflare executa build/deploy nessa branch e atualiza o mesmo dominio do Threads.
+
+Se rejeitar, nao clique Merge. Solicite ajustes na branch de desenvolvimento e reveja o proximo ZIP. Evite commits diretos na branch de publicacao, ou configure regras de protecao para impedir que colaboradores burlem a revisao.
+
+## APK Android
+
+O APK da pagina publica esta fixo em `site-public/downloads/ExatasLab-4.0-Beta.apk`, e o checksum esta em `site-public/downloads/SHA256.txt`.
+Isso NAO gera uma atualizacao automatica do Android. APKs experimentais novos sao criados pelo workflow Android, separadamente; nova assinatura debug pode impedir a atualizacao sem desinstalar. Exporte seu backup antes.
+
+## Integridade e preservacao
+
+`scripts/build-public-site.mjs` copia os arquivos para `dist/` e rejeita falta de recursos, ausencia de links e checksum do APK divergente. O app web e distribuido em `/app/`, e a landing page do Threads continua na raiz.
+
+A branch `main` nao foi modificada neste fluxo.
