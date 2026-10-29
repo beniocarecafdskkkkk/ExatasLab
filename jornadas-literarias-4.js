@@ -92,7 +92,7 @@
  const BOOK_TITLE='As Aventuras pelo Universo das Exatas — A Torre das Sete Portas';
  const learning=window.__exataslabLearning;
  if(!learning?.books||typeof learning.startRead!=='function'){console.error('Módulo de leitura indisponível');return;}
- const newBooks=chapters.map((ch,i)=>({id:BOOK_ID(i),title:`Capítulo ${i+1} — ${ch.title}`,kind:'Romance original · A Torre das Sete Portas',level:i+1,minutes:ch.minutes,area:'Matemática',icon:'📗',description:ch.description,sources:[{title:'Texto original do projeto ExatasLab — obra de ficção educativa',url:'https://github.com/beniocarecafdskkkkk/ExatasLab'}],paragraphs:ch.paragraphs,questions:ch.questions.map((q,j)=>({id:`a4-${i+1}-${j+1}`,q:q[0],options:q[1],correct:q[2],paragraph:q[3],why:q[4]}))}));
+ const newBooks=chapters.map((ch,i)=>({id:BOOK_ID(i),title:`Capítulo ${i+1} — ${ch.title}`,kind:'Romance original · A Torre das Sete Portas',collection:'serial',level:i+1,minutes:ch.minutes,area:'Matemática',icon:'📗',description:ch.description,sources:[{title:'Texto original do projeto ExatasLab — obra de ficção educativa',url:'https://github.com/beniocarecafdskkkkk/ExatasLab'}],paragraphs:ch.paragraphs,questions:ch.questions.map((q,j)=>({id:`a4-${i+1}-${j+1}`,q:q[0],options:q[1],correct:q[2],paragraph:q[3],why:q[4]}))}));
  for(const book of newBooks)if(!learning.books.some(b=>b.id===book.id))learning.books.push(book);
  // Agora valide as respostas de capítulos com os respectivos enunciados presentes.
  state.reading=learning.normalizeReading(state.reading);
