@@ -11,7 +11,8 @@ on:
       - "manifest.webmanifest"
       - "icons/**"
       - "site-public/**"
-      - "scripts/build-public-site.mjs"
+      - "scripts/**"
+      - "docs/AVALIAR-ANTES-DE-PUBLICAR.md"
       - "wrangler.jsonc"
       - ".github/workflows/demo-review.yml"
   workflow_dispatch:
@@ -55,8 +56,9 @@ jobs:
           mkdir -p ExatasLab-DEMO
           cp -a dist ExatasLab-DEMO/site
           cp scripts/INICIAR-DEMO-LINUX.sh ExatasLab-DEMO/INICIAR-DEMO-LINUX.sh
+          cp scripts/receber-demo-linux.sh ExatasLab-DEMO/RECEBER-DEMO-LINUX.sh
           cp docs/AVALIAR-ANTES-DE-PUBLICAR.md ExatasLab-DEMO/COMO-AVALIAR.md
-          chmod +x ExatasLab-DEMO/INICIAR-DEMO-LINUX.sh
+          chmod +x ExatasLab-DEMO/INICIAR-DEMO-LINUX.sh ExatasLab-DEMO/RECEBER-DEMO-LINUX.sh
 
           {
             printf '%s\n' 'ExatasLab - DEMO PARA REVISAO (nao publicada)'
