@@ -8,8 +8,10 @@ A interface usa os mesmos arquivos HTML/JS do ExatasLab 4.0 da branch
 
 1. Acesse o repositório privado no GitHub e abra **Actions**.
 2. Procure **ExatasLab 4.0 Beta - APK Android**.
-3. O workflow executa automaticamente em alterações desta branch nos arquivos relevantes.
-   Também pode ser disparado manualmente se estiver disponível na interface.
+3. O workflow está configurado para executar automaticamente quando houver alterações
+   relevantes na branch de desenvolvimento. O botão **Run workflow** do GitHub
+   pode não aparecer porque o arquivo ainda não está na branch padrão (`main`).
+   Não é necessário alterar a `main` para disparar o fluxo configurado por `push`.
 4. Abra uma execução **concluída com sucesso** e baixe o artefato
    **ExatasLab-4.0-Beta-APK**. Descompacte o ZIP e encontre `app-debug.apk`.
 5. Envie o APK aos testadores de confiança. O Android poderá solicitar autorização
