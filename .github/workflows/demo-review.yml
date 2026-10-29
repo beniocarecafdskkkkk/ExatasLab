@@ -1,0 +1,93 @@
+name: ExatasLab - DEMO para avaliar no computador
+
+on:
+  push:
+    branches:
+      - desenvolvimento/exataslab-4-0
+    paths:
+      - "index.html"
+      - "*.js"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "icons/**"
+      - "site-public/**"
+      - "scripts/build-public-site.mjs"
+      - "wrangler.jsonc"
+      - ".github/workflows/demo-review.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  criar-demo:
+    name: Gerar versao para revisao (sem publicar)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obter codigo e historico
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validar e preparar o ExatasLab
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check scripts/build-public-site.mjs
+          node scripts/build-public-site.mjs
+          for file in dist/app/*.js; do
+            node --check "$file"
+          done
+          test -s dist/index.html
+          test -s dist/app/index.html
+          test -s dist/downloads/ExatasLab-4.0-Beta.apk
+
+      - name: Montar pacote para computador Linux
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ExatasLab-DEMO
+          cp -a dist ExatasLab-DEMO/site
+          cp scripts/INICIAR-DEMO-LINUX.sh ExatasLab-DEMO/INICIAR-DEMO-LINUX.sh
+          cp docs/AVALIAR-ANTES-DE-PUBLICAR.md ExatasLab-DEMO/COMO-AVALIAR.md
+          chmod +x ExatasLab-DEMO/INICIAR-DEMO-LINUX.sh
+
+          {
+            printf '%s\n' 'ExatasLab - DEMO PARA REVISAO (nao publicada)'
+            printf 'Commit testado: %s\n' "$GITHUB_SHA"
+            printf 'Data (UTC): %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            printf '\n%s\n' 'ALTERACOES DESDE A VERSAO APROVADA'
+            git fetch --no-tags origin publicacao/exataslab
+            git log --format='%h %s' origin/publicacao/exataslab..HEAD
+            printf '\n%s\n' 'ARQUIVOS ALTERADOS'
+            git diff --name-status origin/publicacao/exataslab...HEAD
+            printf '\n%s\n' 'Esta DEMO nao atualiza automaticamente o site publico.'
+            printf '%s\n' 'Para aprovar, crie um Pull Request da branch de desenvolvimento para publicacao/exataslab e clique Merge.'
+            printf '%s\n' 'ATENCAO: o Cloudflare deve usar publicacao/exataslab como Production branch.'
+          } > ExatasLab-DEMO/RELATORIO-DA-VERSAO.txt
+
+          {
+            printf '%s\n' 'ExatasLab 4.0 - versao de testes para Pop!_OS / Linux'
+            printf '\n%s\n' '1) Extraia este ZIP em uma pasta no computador.'
+            printf '%s\n' '2) Abra um terminal nessa pasta.'
+            printf '%s\n' '3) Execute: bash INICIAR-DEMO-LINUX.sh'
+            printf '%s\n' '4) O navegador abre http://127.0.0.1:8765/ (ou abra manualmente).'
+            printf '%s\n' '5) Para encerrar, pressione Ctrl+C no terminal.'
+            printf '\n%s\n' 'Leia RELATORIO-DA-VERSAO.txt e COMO-AVALIAR.md.'
+            printf '%s\n' 'O APK incluido na pagina pode ser anterior a esta demo WEB.'
+            printf '%s\n' 'Nao desinstale o APK com progresso sem antes exportar um backup.'
+          } > ExatasLab-DEMO/LEIA-ME.txt
+
+      - name: Entregar DEMO para download sem publicar no Cloudflare
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExatasLab-DEMO-para-aprovar
+          path: ExatasLab-DEMO/
+          if-no-files-found: error
+          retention-days: 30
