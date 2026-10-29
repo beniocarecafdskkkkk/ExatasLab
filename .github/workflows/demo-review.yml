@@ -12,6 +12,7 @@ on:
       - "icons/**"
       - "site-public/**"
       - "scripts/**"
+      - "tests/**"
       - "docs/AVALIAR-ANTES-DE-PUBLICAR.md"
       - "wrangler.jsonc"
       - ".github/workflows/demo-review.yml"
@@ -22,7 +23,7 @@ permissions:
 
 jobs:
   criar-demo:
-    name: Gerar versao para revisao (sem publicar)
+    name: Testar e empacotar Demo 4.0.1 (sem deploy)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,57 +37,94 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validar e preparar o ExatasLab
+      - name: Validar codigo e construir demo
         shell: bash
         run: |
           set -euo pipefail
           node --check scripts/build-public-site.mjs
+          bash -n scripts/INICIAR-DEMO-LINUX.sh scripts/receber-demo-linux.sh
+          python3 -m py_compile scripts/iniciar-demo-local.py tests/test_demo_local.py
           node scripts/build-public-site.mjs
-          for file in dist/app/*.js; do
-            node --check "$file"
-          done
+          for file in dist/app/*.js; do node --check "$file"; done
+          node --test tests/demo-contracts.test.mjs
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
           test -s dist/index.html
           test -s dist/app/index.html
           test -s dist/downloads/ExatasLab-4.0-Beta.apk
 
-      - name: Montar pacote para computador Linux
+      - name: Empacotar demo com identidade por commit
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p ExatasLab-DEMO
           cp -a dist ExatasLab-DEMO/site
           cp scripts/INICIAR-DEMO-LINUX.sh ExatasLab-DEMO/INICIAR-DEMO-LINUX.sh
+          cp scripts/iniciar-demo-local.py ExatasLab-DEMO/iniciar-demo-local.py
           cp scripts/receber-demo-linux.sh ExatasLab-DEMO/RECEBER-DEMO-LINUX.sh
           cp docs/AVALIAR-ANTES-DE-PUBLICAR.md ExatasLab-DEMO/COMO-AVALIAR.md
           chmod +x ExatasLab-DEMO/INICIAR-DEMO-LINUX.sh ExatasLab-DEMO/RECEBER-DEMO-LINUX.sh
 
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          from datetime import datetime, timezone
+          data = {
+              "release": "4.0.1-demo",
+              "commit": os.environ["GITHUB_SHA"],
+              "branch": "desenvolvimento/exataslab-4-0",
+              "base_branch": "publicacao/exataslab",
+              "approved": False,
+              "published": False,
+              "created_utc": datetime.now(timezone.utc).isoformat(),
+              "description": "Somente para vistoria no Pop!_OS. Nao publicar sem autorizacao."
+          }
+          Path("ExatasLab-DEMO/VERSION.json").write_text(
+              json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+          )
+          PY
+
+          git fetch --no-tags origin publicacao/exataslab
           {
-            printf '%s\n' 'ExatasLab - DEMO PARA REVISAO (nao publicada)'
-            printf 'Commit testado: %s\n' "$GITHUB_SHA"
-            printf 'Data (UTC): %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            printf '\n%s\n' 'ALTERACOES DESDE A VERSAO APROVADA'
-            git fetch --no-tags origin publicacao/exataslab
+            printf '%s\n' 'ExatasLab 4.0.1 - DEMO NAO APROVADA'
+            printf 'SHA do pacote: %s\n' "$GITHUB_SHA"
+            printf 'Data UTC: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            printf '\n%s\n' 'TESTES AUTOMATICOS EXECUTADOS COM SUCESSO'
+            printf '%s\n' '- Build da pagina e checksum do APK preservado'
+            printf '%s\n' '- Sintaxe JS, Bash e Python'
+            printf '%s\n' '- Contratos de backup em dados ficticios e rotas de navegacao'
+            printf '%s\n' '- Servidor HTTP local e fallback de porta ocupada'
+            printf '\n%s\n' 'NAO VERIFICADO AUTOMATICAMENTE'
+            printf '%s\n' '- Vistoria visual, navegador real, backup de progresso real, Android, offline integral'
+            printf '\n%s\n' 'COMMITS DESDE A VERSAO PUBLICADA'
             git log --format='%h %s' origin/publicacao/exataslab..HEAD
             printf '\n%s\n' 'ARQUIVOS ALTERADOS'
             git diff --name-status origin/publicacao/exataslab...HEAD
-            printf '\n%s\n' 'Esta DEMO nao atualiza automaticamente o site publico.'
-            printf '%s\n' 'Para aprovar, crie um Pull Request da branch de desenvolvimento para publicacao/exataslab e clique Merge.'
-            printf '%s\n' 'ATENCAO: o Cloudflare deve usar publicacao/exataslab como Production branch.'
+            printf '\n%s\n' 'NAO PUBLICAR: depende da vistoria e autorizacao do proprietario.'
+            printf '%s\n' 'Cloudflare deve permanecer com builds desativados ate uma autorizacao separada.'
           } > ExatasLab-DEMO/RELATORIO-DA-VERSAO.txt
 
-          {
-            printf '%s\n' 'ExatasLab 4.0 - versao de testes para Pop!_OS / Linux'
-            printf '\n%s\n' '1) Extraia este ZIP em uma pasta no computador.'
-            printf '%s\n' '2) Abra um terminal nessa pasta.'
-            printf '%s\n' '3) Execute: bash INICIAR-DEMO-LINUX.sh'
-            printf '%s\n' '4) O navegador abre http://127.0.0.1:8765/ (ou abra manualmente).'
-            printf '%s\n' '5) Para encerrar, pressione Ctrl+C no terminal.'
-            printf '\n%s\n' 'Leia RELATORIO-DA-VERSAO.txt e COMO-AVALIAR.md.'
-            printf '%s\n' 'O APK incluido na pagina pode ser anterior a esta demo WEB.'
-            printf '%s\n' 'Nao desinstale o APK com progresso sem antes exportar um backup.'
-          } > ExatasLab-DEMO/LEIA-ME.txt
+          cat > ExatasLab-DEMO/LEIA-ME.txt <<'TXT'
+          ExatasLab 4.0.1 — DEMO DE VISTORIA PARA POP!_OS
+          1. Extraia o ZIP inteiro.
+          2. Abra o terminal na pasta extraida.
+          3. Execute: bash INICIAR-DEMO-LINUX.sh
+          4. O navegador abre /app/ na primeira porta local livre (normalmente 8765).
+          5. Se nao abrir automaticamente, use o endereco impresso no terminal.
+          6. Para encerrar, pressione Ctrl+C.
+          7. Leia VERSION.json, RELATORIO-DA-VERSAO.txt e COMO-AVALIAR.md.
+          8. Para receber demos futuras automaticamente: bash RECEBER-DEMO-LINUX.sh --instalar
+             (necessario GitHub CLI gh instalado e gh auth login).
+          9. O APK no pacote e uma versao de depuracao antiga; NAO e release 4.0.1.
+          10. A vistoria nao altera a versao publica; nao importe sobre progresso valioso.
+          TXT
 
-      - name: Entregar DEMO para download sem publicar no Cloudflare
+          (
+            cd ExatasLab-DEMO
+            find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+            sha256sum --check --status SHA256SUMS.txt
+          )
+
+      - name: Entregar demo para download (sem publicacao)
         uses: actions/upload-artifact@v4
         with:
           name: ExatasLab-DEMO-para-aprovar
