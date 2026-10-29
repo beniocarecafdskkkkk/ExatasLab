@@ -1,0 +1,89 @@
+name: ExatasLab 4.0 Beta - APK Android
+
+on:
+  push:
+    branches:
+      - desenvolvimento/exataslab-4-0
+    paths:
+      - "android/**"
+      - ".github/workflows/android-beta.yml"
+      - "index.html"
+      - "*.js"
+      - "manifest.webmanifest"
+      - "icons/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Obter branch de desenvolvimento
+        uses: actions/checkout@v4
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Copiar a versão web para dentro do APK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          dest = Path("android/app/src/main/assets")
+          dest.mkdir(parents=True, exist_ok=True)
+          sources = [
+              "index.html",
+              "manifest.webmanifest",
+              "reading-evolution.js",
+              "pedagogia-graficos.js",
+              "curriculo-complementar.js",
+              "desafios-4.js",
+              "jornadas-literarias-4.js",
+              "integracao-4.js",
+              "navegacao-4.js",
+              "icons/icon.svg",
+          ]
+          for name in sources:
+              src = Path(name)
+              if not src.is_file():
+                  raise SystemExit(f"Arquivo obrigatório ausente: {name}")
+              target = dest / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src, target)
+
+          # O APK serve arquivos pelo WebViewAssetLoader (HTTPS local).
+          # Não registrar o service worker da PWA nesta distribuição.
+          index = dest / "index.html"
+          html = index.read_text(encoding="utf-8")
+          original = 'navigator.serviceWorker.register("./sw.js")'
+          if original not in html:
+              raise SystemExit("O ponto de registro do service worker mudou; revisar empacotamento.")
+          index.write_text(html.replace(original, "Promise.resolve()"), encoding="utf-8")
+          print("Arquivos web preparados para o APK.")
+          PY
+
+      - name: Compilar APK de teste
+        run: gradle --no-daemon -p android :app:assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ExatasLab-4.0-Beta-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
