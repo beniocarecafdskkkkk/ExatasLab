@@ -6,7 +6,15 @@
 
 - Aplicativo web e APIs devem compartilhar **a mesma origem** HTTPS, para manter o cookie de sessão protegido (HttpOnly, Secure, SameSite=Strict).
 - `experimental/contas/workers/app-router.mjs` encaminha `/api/*` ao módulo de contas e as demais rotas para `env.ASSETS`.
-- A configuração **separada** `wrangler.contas-preview.example.jsonc` usa o nome `exataslab-contas-preview`, D1 `exataslab-auth-piloto-db`, assets `./dist` e `run_worker_first` restrito a `/api` e `/api/*`.
+- ## Evidência de teste registrada em 30/10/2026
+
+A execução https://github.com/beniocarecafdskkkkk/ExatasLab/actions/runs/41122882148 foi concluída com **sucesso**. Incluiu testes de cliente web, Worker e D1 local com Miniflare, geração do site, validação da configuração de preview e empacotamento `wrangler deploy --dry-run`. Este comando **não publica recursos** nem acessa o D1 remoto.
+
+O nome/URL propostos para a futura instância isolada são `exataslab-contas-preview` e `https://exataslab-contas-preview.kauanatanael673.workers.dev/`, baseados no subdomínio público conhecido do proprietário. **A URL não representa um Worker já criado**. Confirmar a disponibilidade desse nome antes de criar recursos.
+
+Importante: o preview é outra origem. Os históricos já salvos no navegador no Worker público não aparecem automaticamente nele; testar somente com dados fictícios/arquivos de backup voluntários. Nunca fazer migração silenciosa entre origens.
+
+A configuração **separada** `wrangler.contas-preview.example.jsonc` usa o nome `exataslab-contas-preview`, D1 `exataslab-auth-piloto-db`, assets `./dist` e `run_worker_first` restrito a `/api` e `/api/*`.
 - O arquivo `wrangler.jsonc` da raiz corresponde ao Worker público `shy-wood-d0a3`. **Não alterá-lo nem usá-lo nos comandos desta avaliação**.
 - O APK usa outra origem, `https://appassets.androidplatform.net`; o cliente web de contas continua bloqueado nele. Não desinstalar ou limpar o app.
 
