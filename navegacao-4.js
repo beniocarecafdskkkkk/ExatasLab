@@ -75,7 +75,7 @@
     $('view').innerHTML=`<div class="ex4-kicker">Trilhas de aprendizagem</div><h1>${name}</h1><p class="lead">Comece pelo nível que faz sentido para você. As aulas, fórmulas e questões ficam organizadas dentro de cada etapa.</p>
       <div class="ex4-levels" role="group" aria-label="Nível de ${name}">${levels.map(l=>`<button class="ex4-level ${selected===l.id?'selected':''}" type="button" data-nav4-level="${id}:${l.id}" aria-pressed="${selected===l.id}"><strong>${l.title}</strong><small>${categoryEntries(id,l.id).length} módulo(s)</small></button>`).join('')}</div>
       <section class="ex4-collection" aria-live="polite"><div class="ex4-section-top"><div><span class="ex4-kicker">${safe(levels.find(l=>l.id===selected)?.subtitle)}</span><h2>${name} · ${safe(levels.find(l=>l.id===selected)?.title)}</h2></div><span class="ex4-count">${categoryEntries(id,selected).length} disponíveis</span></div>
-      <div class="ex4-links">${categoryEntries(id,selected).map(card).join('')||'<div class="ex4-empty">Novos conteúdos serão disponibilizados neste nível nas próximas atualizações.</div>'}</div></section>
+      <div class="ex4-links">${categoryEntries(id,selected).map(card).join('')||'<div class="ex4-empty">Novos conteúdos serão disponibilizados neste nível nas próximas atualizações.</div>'}</div>${window.ExatasWisdom?.card?.(id,selected)||''}</section>
       <p class="ex4-tip">${total} módulos de ${name} disponíveis atualmente. Os níveis são uma ordem sugerida, não uma prova de conhecimentos.</p>
       ${id==='matematica4'?`<div class="ex4-secondary">${card({id:'graficos',title:'Praticar com gráficos',detail:'Interprete funções por meio de representações visuais',icon:'📈'})}</div>`:''}`;
   }

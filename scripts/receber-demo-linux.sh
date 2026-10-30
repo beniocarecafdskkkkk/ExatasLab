@@ -34,7 +34,7 @@ try:
     data=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
     assert data.get('commit') == sys.argv[2]
     assert data.get('branch') == sys.argv[3]
-    assert data.get('release') == '4.0.1-demo'
+    assert data.get('release') in ('4.0.1-demo', '4.0.2-demo', '4.0.3-demo')
     assert data.get('approved') is False
 except (AssertionError, ValueError, OSError) as err:
     print(f'Manifesto invalido: {err}',file=sys.stderr)

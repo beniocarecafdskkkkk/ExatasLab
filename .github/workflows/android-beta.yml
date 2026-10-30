@@ -66,6 +66,8 @@ jobs:
               "jornadas-literarias-4.js",
               "integracao-4.js",
               "navegacao-4.js",
+              "estudo-4.js",
+              "sabedoria-4.js",
               "icons/icon.svg",
           ]
           for name in sources:
