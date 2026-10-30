@@ -28,6 +28,7 @@ Na raiz do repositório, na branch experimental:
 node --check account-client.mjs
 node --check account-ui.mjs
 node --test account-client.test.mjs sw-accounts.test.mjs app-router.test.mjs
+node --test scripts/validate-contas-preview.test.mjs
 node scripts/build-public-site.mjs
 ```
 
@@ -38,6 +39,8 @@ npm ci
 npm run check
 npm test
 ```
+
+Após instalar as dependências do Worker e construir o site, uma verificação de bundle **sem deploy** pode ser executada na raiz com `node scripts/validate-contas-preview.mjs --write-dry-run` e `./experimental/contas/workers/node_modules/.bin/wrangler deploy --dry-run --config wrangler.contas-preview.dry-run.jsonc --outdir /tmp/exataslab-contas-preview-bundle`. Esta é exatamente a operação realizada com sucesso no CI. Nunca remova `--dry-run` sem autorização para publicação.
 
 Também é necessário inspecionar os resultados no GitHub Actions e testar manualmente um backup antigo, um usuário novo, duas contas, revisão 409, exportação, restauração cancelada, armazenamento indisponível, login/logout e exclusão. **Não promover código se houver qualquer falha**.
 
