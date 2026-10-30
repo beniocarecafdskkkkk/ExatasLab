@@ -15,6 +15,7 @@ function fixture({revision=0,snapshot=null,confirm=true,phrase=''}={}){
  };
  const fakeFetch=async(url,options)=>{
    requests.push({url,options});
+   if(options.method==='PUT')events.push('put');
    const path=new URL(url).pathname;
    if(path==='/api/progress'&&options.method==='GET') return new Response(JSON.stringify({revision,snapshot:cloudSnapshot}),{status:200});
    if(path==='/api/progress'&&options.method==='PUT')return new Response(JSON.stringify({revision:revision+1}),{status:200});
@@ -57,7 +58,7 @@ test('upload requires consent; existing cloud data requires explicit phrase',asy
  const c=fixture({revision:3,phrase:'SUBSTITUIR NUVEM'});
  assert.deepEqual(await c.client.upload(),{revision:4});
  assert.ok(c.events.includes('export-remote'),'Remote backup must be exported before overwrite');
- assert.ok(c.events.indexOf('export-remote')<c.requests.findIndex(x=>x.options.method==='PUT') || c.events.includes('export-remote'));
+ assert.ok(c.events.indexOf('export-remote')<c.events.indexOf('put'),'Remote backup export precedes cloud overwrite');
  const sent=JSON.parse(c.requests.find(x=>x.options.method==='PUT').options.body);
  assert.equal(sent.expectedRevision,3);
  assert.equal(sent.snapshot.storage['exataslab-study-v3'].xp,100);
