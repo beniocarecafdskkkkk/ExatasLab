@@ -28,6 +28,7 @@ function mount(){
     '<div class="performance-actions"><button class="btn" type="button" data-ex-account="request">Pedir código</button><button class="btn" type="button" data-ex-account="verify">Entrar com código</button></div></div>',
     '<div class="performance-actions">',
     '<button class="btn" type="button" data-ex-account="preview">Ver progresso na conta</button>',
+    '<button class="btn" type="button" data-ex-account="export">Baixar backup da nuvem</button>',
     '<button class="btn" type="button" data-ex-account="upload">Enviar progresso local</button>',
     '<button class="btn" type="button" data-ex-account="restore">Restaurar progresso da conta</button>',
     '<button class="btn" type="button" data-ex-account="logout">Sair da conta</button></div>',
@@ -64,6 +65,7 @@ function mount(){
       const summary=bridge.inspect(remote.snapshot);
       return 'Na nuvem: '+summary.xp+' XP, '+summary.completed+' trilhas, '+summary.answers+' respostas e '+summary.errors+' erros. Revisão '+remote.revision+'.';
     },
+    export:async()=>{await client.exportRemote();return 'Download do backup remoto solicitado; confira se o arquivo foi salvo.';},
     upload:async()=>{
       const result=await client.upload();
       return result.cancelled?'Envio cancelado; dados preservados.':'Cópia enviada (revisão '+result.revision+'). Dados locais mantidos.';
