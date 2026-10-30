@@ -1,6 +1,6 @@
 # ExatasLab — piloto de autenticação em Workers + D1
 
-**Experimental, não publicado. Exige vistoria do proprietário.** Diretório independente do site público, do APK e do protótipo Python. Não contém pagamentos, Pix, assinaturas, privilégios Plus ou API de progresso. Não lê nem grava localStorage, backups ou a base SQLite anterior.
+**Experimental, não publicado. Exige vistoria do proprietário.** Diretório independente do site público, do APK e do protótipo Python. Não contém pagamentos, Pix, assinaturas nem privilégios Plus. A branch experimental adicionou API de progresso **com sessão e controle de versões**, ainda não implantada. O Worker não lê localStorage nem acessa a base SQLite anterior.
 
 ## O que está implementado
 
@@ -8,7 +8,10 @@
 - `POST /api/login/verify`: `{ "email": "...", "code": "12345678" }`. Emite cookie somente após confirmação.
 - `GET /api/me`: dados do próprio usuário e validade da sessão. Não aceita um ID de aluno como parâmetro.
 - `POST /api/logout`: `{}`; remove a sessão no banco e apaga o cookie.
-- `GET /`: interface de teste, sem dependências externas, sem acesso ao progresso.
+- `GET /api/progress`: consulta a cópia do próprio usuário, caso autenticado (revisão 0 significa ausência de backup).
+- `PUT /api/progress`: grava backup após validação e confirmação explícita no cliente; requer `expectedRevision`, retorna 409 em conflito sem mesclar ou apagar dados.
+- `DELETE /api/account`: requer sessão válida e corpo `{"confirm":"EXCLUIR CONTA"}`. Exclui conta, sessões e progresso remoto; não toca no progresso local.
+- `GET /`: interface de teste do login. O painel de progresso está no app web experimental, não nesta página.
 
 A API exige `X-ExatasLab: auth-pilot`. POST exige Origin igual a `APP_ORIGIN`. GET aceita ausência de Origin (comportamento normal de fetch no mesmo site), mas rejeita Origin estrangeira e `Sec-Fetch-Site: cross-site`. Não habilita CORS entre origens. Cookie `__Host-exataslab_session`, Secure, HttpOnly, SameSite=Strict, Path=/, sem Domain. Token aleatório de 256 bits, validade absoluta de uma hora; logout revoga no D1. Nunca retorna o token no JSON.
 
@@ -17,6 +20,15 @@ Códigos de oito dígitos, gerados com Web Crypto e rejeição de viés, valem d
 A confirmação usa um `DB.batch()` transacional: atualização condicional do desafio, criação do usuário, sessão e remoção do marcador temporário. Só o lote que adquire o desafio cria a sessão. Reenvio invalida o código anterior; uma resposta de envio antiga não ativa um desafio novo. Um código só fica utilizável depois que o Resend confirma aceitação. Falha ou timeout invalida o desafio, mesmo que o provedor tenha aceitado o e-mail antes da falha. Nova tentativa é necessária.
 
 Limites persistentes e atômicos: 30 chamadas de login por IP a cada 10 minutos; 20 confirmações por e-mail a cada 10 minutos; 5 solicitações do proprietário por hora; 30 solicitações globais por hora; intervalo de 60 segundos entre emissões. Solicitações repetidas contam na cota mesmo sem novo envio. Limites podem produzir 429 e não são reiniciados por login. `CF-Connecting-IP` é o cabeçalho fornecido pela Cloudflare; sem ele o bucket é compartilhado. CORS não é autenticação de aplicativo nativo.
+
+## Complementos da fase funcional (ainda não publicados)
+
+- `0002_progress.sql` adiciona a tabela de snapshots a um **D1 de teste** com FK por usuário, limite de tamanho e revisão monotônica.
+- `cleanup.mjs` e o cron diário proposto no exemplo de configuração removem desafios/sessões expirados e identificadores de limite antigos. O cron **não foi acionado remotamente**.
+- `app-router.mjs` prepara o roteamento de `/api/*` para autenticação/progresso e os demais caminhos para o binding estático `ASSETS`, como base para futura integração **sob a mesma origem existente**. Não é uma configuração de deploy nem autoriza alterar o Worker público.
+- Os testes incluem cenário de progressos de duas contas, concorrência, exclusão da conta, cliente web e leitura de backups.
+- As operações de sincronização exigem ação do aluno; o Android continua local até existir uma sessão nativa segura.
+- Antes de liberar estudantes: configurar remetente de e-mail que os alcance, política de privacidade/retenção, aprovação do banco e deploy, testes de integração e estabilidade do APK.
 
 ## Testes locais sem e-mail real
 
