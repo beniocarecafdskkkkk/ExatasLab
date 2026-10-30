@@ -118,7 +118,8 @@
     @media(max-width:900px){.performance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:850px){.study-rail .rail-card:first-child{display:block}.study-rail{grid-row:auto}.study-rail .rail-links{display:flex;flex-wrap:wrap}body.sidebar-open::before{content:"";position:fixed;inset:0;z-index:42;background:rgba(0,0,0,.55)}}
     @media(max-width:620px){.performance-row{grid-template-columns:minmax(0,1fr);gap:7px}.performance-number{text-align:left}.performance-kpis{gap:9px}.performance-kpi{padding:13px}.performance-actions .btn{flex:1}.search-box{min-width:0}.search-box input{min-width:0}.topbar{gap:6px}.progress-track{display:none}.xp-chip{padding:6px 7px}.study-rail .rail-card:nth-child(3){display:none}}
-  </style>
+  .brand .exataslab-wordmark{display:block;width:100%;max-width:235px;height:auto}.brand{padding:0 0 16px}
+</style>
 <style>
   .el-question-skill{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
   .el-question-skill span{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;font-size:.71rem;color:var(--muted);padding:4px 8px;font-weight:700}
@@ -154,7 +155,7 @@ if ("serviceWorker" in navigator) {
   <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
       <a class="brand" href="#inicio" data-topic="inicio" aria-label="ExatasLab, página inicial">
-        <span class="brand-logo">∑</span><span class="brand-name">ExatasLab<small>Matemática & Física</small></span>
+        <svg class="exataslab-wordmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400"><rect width="1000" height="400" rx="28" fill="#090f1c"/><g opacity=".13" fill="none" stroke="#51baff" stroke-width="2.5"><ellipse cx="500" cy="170" rx="208" ry="72" transform="rotate(-28 500 170)"/><ellipse cx="500" cy="170" rx="72" ry="166" transform="rotate(29 500 170)"/><circle cx="314" cy="244" r="7" fill="#51baff" stroke="none"/><circle cx="666" cy="91" r="6" fill="#51baff" stroke="none"/><circle cx="579" cy="301" r="6" fill="#51baff" stroke="none"/><path d="M 558 67 H 438 L 503 170 L 438 273 H 558" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(95 140) scale(1.3)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M 48 0 H 0 L 25 30 L 0 60 H 48" transform="translate(0 0)" stroke="#65caff"/><path d="M 0 0 L 48 60 M 48 0 L 0 60" transform="translate(73 0)" stroke="#edf5ff"/><path d="M 0 60 L 24 0 L 48 60 M 13 39 H 35" transform="translate(146 0)" stroke="#edf5ff"/><path d="M 0 0 H 48 M 24 13 V 60" transform="translate(219 0)" stroke="#edf5ff"/><path d="M 0 60 L 24 0 L 48 60 M 13 39 H 35" transform="translate(292 0)" stroke="#edf5ff"/><path d="M 48 0 H 14 Q 0 0 0 14 Q 0 28 14 28 H 34 Q 48 28 48 44 Q 48 60 34 60 H 0" transform="translate(365 0)" stroke="#edf5ff"/><path d="M 0 0 V 60 H 48" transform="translate(438 0)" stroke="#65caff"/><path d="M 0 60 L 24 0 L 48 60 M 13 39 H 35" transform="translate(511 0)" stroke="#65caff"/><path d="M 0 0 V 60 M 0 0 H 31 Q 48 0 48 15 Q 48 29 31 29 H 13 M 31 29 Q 48 29 48 44 Q 48 60 31 60 H 13" transform="translate(584 0)" stroke="#65caff"/></g><text x="500" y="285" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" letter-spacing="6" fill="#99aec5">MATEMÁTICA · FÍSICA</text></svg>
       </a>
       <div class="side-label">Workspace</div>
       <nav class="nav-list" id="mainNav">
