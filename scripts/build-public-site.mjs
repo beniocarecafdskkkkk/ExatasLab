@@ -46,6 +46,10 @@ function copy(from, to) {
 }
 for (const file of marketing) copy(join(publicSource, file), join(output, file));
 for (const file of app) copy(join(root, file), join(output, 'app', file));
+// Na versão web, o app aponta para a página de apoio ao lado; o APK mantém o link público.
+const appIndex = join(output, 'app', 'index.html');
+const appHtml = readFileSync(appIndex, 'utf8');
+writeFileSync(appIndex, appHtml.replace('https://shy-wood-d0a3.kauanatanael673.workers.dev/#apoie', '../#apoie'));
 // Cloudflare Web Analytics carrega apenas no hostname oficial; demo local não envia dados.
 const analytics = `<script id="exataslab-web-analytics">
 if (location.hostname === 'shy-wood-d0a3.kauanatanael673.workers.dev') {
