@@ -1432,6 +1432,7 @@ if ("serviceWorker" in navigator) {
       <section class="performance-section"><h2>Instalação PWA e estudo offline</h2><p class="muted small">O ExatasLab possui manifesto e cache dos arquivos principais. Para instalar e receber atualizações, abra por HTTPS ou localhost. As fórmulas usam KaTeX externo e ainda exigem recursos adicionais para funcionamento totalmente offline.</p></section>
       <footer class="footer"><span>ExatasLab · Seu aprendizado permanece no seu controle</span><span>Backup disponível sem login nem servidor</span></footer>`;
     renderMath(view);
+    document.dispatchEvent(new Event('exataslab:accounts-view'));
   }
 
   // Exportação preserva o banco de erros como uma chave distinta.
@@ -1443,8 +1444,8 @@ if ("serviceWorker" in navigator) {
       const url=URL.createObjectURL(blob),link=document.createElement('a');
       link.href=url;link.download=`ExatasLab-progresso-${new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2500);
-      showToast('Backup exportado! Guarde o arquivo JSON em segurança.');
-    }catch(e){console.error('Falha ao exportar',e);showToast('Não foi possível exportar o progresso.');}
+      showToast('Backup exportado! Guarde o arquivo JSON em segurança.');return true;
+    }catch(e){console.error('Falha ao exportar',e);showToast('Não foi possível exportar o progresso.');return false;}
   }
   function elValidateBackup(value){
     if(!value||value.app!=='ExatasLab'||value.schemaVersion!==EL_BACKUP_VERSION||!value.storage||typeof value.storage!=='object')throw new Error('Arquivo não é um backup ExatasLab compatível.');
@@ -1683,6 +1684,48 @@ if ("serviceWorker" in navigator) {
   window.addEventListener('load',()=>window.__katexReady());
   // Executa também se o KaTeX já estiver disponível por cache ao inicializar a SPA.
   window.__katexReady();
+
+  // Ponte isolada: a UI opcional não acessa a variável state diretamente.
+  window.ExatasLabBackupBridge=Object.freeze({
+    capture(){
+      const snapshot={app:'ExatasLab',schemaVersion:EL_BACKUP_VERSION,
+        questionBankRevision:'audit-2026-v4',exportedAt:new Date().toISOString(),
+        storage:{[STORAGE_KEY]:JSON.parse(JSON.stringify(state)),
+                 [EL_ERROR_KEY]:JSON.parse(JSON.stringify(elErrorBank))}};
+      elValidateBackup(snapshot);
+      return snapshot;
+    },
+    inspect(snapshot){
+      const {newState,errors}=elValidateBackup(snapshot);
+      return {xp:newState.xp,completed:newState.completed.length,errors:errors.length,
+        answers:Object.values(newState.answers).reduce((n,items)=>n+items.filter(Boolean).length,0)};
+    },
+    exportLocal(){
+      if(elExportProgress()!==true)throw new Error('Não foi possível exportar o backup local.');
+    },
+    restore(snapshot){
+      const {newState,errors}=elValidateBackup(snapshot);
+      if(!elStorageAvailable())throw new Error('Armazenamento local indisponível.');
+      const beforeState=state,beforeErrors=elErrorBank;
+      const a=localStorage.getItem(STORAGE_KEY),b=localStorage.getItem(EL_ERROR_KEY);
+      try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(newState));
+        localStorage.setItem(EL_ERROR_KEY,JSON.stringify(errors));
+        state=newState;elErrorBank=errors;
+      }catch(err){
+        state=beforeState;elErrorBank=beforeErrors;
+        try{
+          if(a===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,a);
+          if(b===null)localStorage.removeItem(EL_ERROR_KEY);else localStorage.setItem(EL_ERROR_KEY,b);
+        }catch(rollback){console.error('Rollback do armazenamento local:',rollback);}
+        throw new Error('Falha ao restaurar; backup local preservado quando possível.');
+      }
+      document.documentElement.dataset.theme=state.theme;
+      document.getElementById('themeToggle').textContent=state.theme==='dark'?'☼':'☾';
+      navigate('desempenho');
+      showToast('Progresso da conta restaurado neste dispositivo.');
+    }
+  });
   </script>
   <script defer src="./reading-evolution.js"></script>
   <script defer src="./pedagogia-graficos.js"></script>
@@ -1693,5 +1736,6 @@ if ("serviceWorker" in navigator) {
   <script defer src="./navegacao-4.js"></script>
 <script defer src="./estudo-4.js"></script>
 <script defer src="./sabedoria-4.js"></script>
+<script type="module" src="./account-ui.mjs"></script>
 </body>
 </html>
