@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Autenticação experimental Workers/D1; sem deploy automático",
   "scripts": {
-    "test": "node --test auth.test.mjs",
-    "check": "node --check worker.mjs && node --check ui.mjs"
+    "test": "node --test auth.test.mjs progress-contract.test.mjs progress-api.test.mjs progress-integration.test.mjs",
+    "check": "node --check worker.mjs && node --check ui.mjs && node --check progress-contract.mjs && node --check progress-api.mjs"
   },
   "type": "module",
   "devDependencies": {
