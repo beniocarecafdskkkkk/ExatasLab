@@ -11,6 +11,9 @@ self.addEventListener("fetch",event=>{
   const request=event.request;
   if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin)return;
   const url=new URL(request.url);
+  // Dados privados de contas devem SEMPRE ir à rede. Nunca salvar sessões,
+  // respostas de API ou snapshots de alunos no Cache Storage compartilhado.
+  if(url.pathname==='/api'||url.pathname.startsWith('/api/'))return;
   // HTML e scripts: conferir a rede primeiro evita exibir uma versão antiga após git pull.
   const updateFirst=request.mode==="navigate"||/\.(?:m?js|css|webmanifest)$/i.test(url.pathname);
   if(updateFirst){
