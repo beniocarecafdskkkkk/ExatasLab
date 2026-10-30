@@ -16,7 +16,12 @@ export default {
     if(!env.ASSETS || typeof env.ASSETS.fetch!=='function'){
       return new Response('Recursos estáticos indisponíveis.',{status:503,headers:{'Cache-Control':'no-store'}});
     }
-    return env.ASSETS.fetch(request);
+    // O ambiente experimental nao deve ser indexado como se fosse o site oficial.
+    const upstream=await env.ASSETS.fetch(request);
+    const response=new Response(upstream.body,upstream);
+    response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
+    response.headers.set('X-Content-Type-Options','nosniff');
+    return response;
   },
   scheduled(controller,env,ctx){
     return authWorker.scheduled(controller,env,ctx);
