@@ -1,0 +1,7 @@
+# Cloudflare Web Analytics — integração autorizada; implantação pendente
+
+Snippet fornecido pelo proprietário, token público de instalação. Adicionado apenas aos HTMLs gerados em dist/index.html e dist/app/index.html. Carregamento restrito ao hostname oficial shy-wood-d0a3.kauanatanael673.workers.dev. Fontes do APK preservadas; sem beacon em localhost ou outros hostnames. Aviso de privacidade da apresentação atualizado.
+
+Métricas de visitas/visualizações não equivalem a pessoas únicas. Não são enviados eventos personalizados com respostas, XP, backups ou conteúdo digitado. Navegação interna do app troca DOM sem necessariamente atualizar a URL: não interpretar as métricas como contagem de cada módulo aberto. Bloqueadores podem impedir coleta. Histórico anterior à instalação não será recuperado.
+
+Validação: 65 testes Node aprovados, incluindo execução do carregador em hostname público, localhost, Android e preview; build local aprovado. Recebimento real no painel e comportamento do beacon em navegador NÃO VERIFICADOS. Necessário publicar a versão aprovada e conferir os dados no painel. Proprietário autorizou a integração em 30/10/2026. Código aprovado para as branches de desenvolvimento e publicação; implantação manual no Cloudflare e recebimento real das métricas ainda pendentes. Main, permissões, credenciais e configuração de builds preservadas. Revalidação: 65 testes Node e 3 testes Python aprovados, além do build.
