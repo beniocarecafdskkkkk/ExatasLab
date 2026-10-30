@@ -45,6 +45,7 @@ jobs:
           node --check account-client.mjs
           node --check account-ui.mjs
           node --test account-client.test.mjs
+          node --test sw-accounts.test.mjs
       - name: Instalar dependências do Worker
         working-directory: experimental/contas/workers
         run: npm ci
