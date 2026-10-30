@@ -29,6 +29,8 @@ test('router serves public pages only from ASSETS and never returns SPA HTML for
   let r=await appRouter.fetch(new Request(origin+'/app/'),env,ctx);
   assert.equal(r.status,200);
   assert.equal(await r.text(),'static content');
+  assert.match(r.headers.get('X-Robots-Tag'),/noindex/);
+  assert.equal(r.headers.get('X-Content-Type-Options'),'nosniff');
   assert.deepEqual(seen,['/app/']);
   r=await appRouter.fetch(new Request(origin+'/api/unknown',{headers:{'X-ExatasLab':'auth-pilot'}}),env,ctx);
   assert.equal(r.status,404);
