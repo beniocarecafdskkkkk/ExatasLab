@@ -21,11 +21,11 @@
 - 8 testes unitários do contrato/API anteriores foram executados localmente em Node 22 e passaram.
 - A sintaxe dos novos arquivos de cliente e dos scripts inline foi inspecionada pelo parser JavaScript.
 - O repositório foi verificado pelo conector GitHub; mudanças restritas a branch experimental.
-- **Não houve confirmação da suíte completa com Miniflare, build de APK ou testes em dispositivo real.**
+- A suíte completa de cliente, Worker e D1 local com Miniflare foi confirmada pelo GitHub Actions em 30/10/2026, além do build web e do bundle de preview com Wrangler --dry-run. **Ainda não houve build/instalação de APK real nem testes remotos Cloudflare.**
 
 ## Bloqueios para concluir a fase 1 de verdade
 
-1. Executar npm ci, npm run check e npm test dentro de experimental/contas/workers; rodar também node --test account-client.test.mjs na raiz.
+1. Manter npm ci, npm run check e npm test e testes do cliente como gates obrigatórios em cada alteração. A execução integrada do GitHub Actions já foi aprovada, mas precisa continuar verde nas mudanças seguintes.
 2. Fazer inspeção de segurança e teste visual em navegador, incluindo dados locais antigos, duas contas, conflitos e rollback.
 3. Criar banco de testes e Worker Cloudflare isolados **somente após aprovação específica**, aplicar migração de teste, verificar env e segredos.
 4. Resolver envio de códigos para alunos. Resend com onboarding@resend.dev e apenas workers.dev não atende a turma; é necessário remetente/domínio habilitado ou outro mecanismo validado.
@@ -44,7 +44,7 @@
 
 ## Verificação adicional após autorização para continuar
 
-A execução do GitHub Actions de ID 41115105789 comprovou **7 testes do cliente web aprovados**, mas o job terminou com falha no teste da PWA porque o teste não simulava a API de Cache Storage. Isso impediu os testes seguintes (Miniflare/D1 e build) de serem executados. A simulação foi corrigida no arquivo `sw-accounts.test.mjs` para aguardar a promessa e fornecer um cache de teste; **a correção ainda requer confirmação por CI**.
+A execução do GitHub Actions de ID 41115105789 comprovou **7 testes do cliente web aprovados**, mas o job terminou com falha no teste da PWA porque o teste não simulava a API de Cache Storage. Isso impediu os testes seguintes (Miniflare/D1 e build) de serem executados. A simulação foi corrigida no arquivo `sw-accounts.test.mjs` e a correção **foi confirmada posteriormente pelo CI**.
 
 Como melhoria de preservação, a substituição de um backup já existente na nuvem agora solicita a exportação prévia da versão remota e uma confirmação digitada; o teste do cliente verifica a sequência de ações. A exportação solicitada pelo navegador **não garante**, por si só, que o usuário salvou o arquivo; a interface exige que ele confirme essa etapa.
 
@@ -54,4 +54,12 @@ Também foram acrescentados:
 - `docs/TESTES-E-IMPLANTACAO-CONTAS.md`: instruções de testes e condições para uma implantação **somente após autorização separada**.
 - Workflow de testes atualizado para incorporar as verificações novas.
 
-**Situação do CI no momento da revisão:** última execução solicitada pelo GitHub estava na fila (`queued`), sem resultado dos testes completos. Não existe aprovação da suíte integral, build Android ou operação real em Cloudflare.
+**Atualização verificada:** a execução 41123073614 (https://github.com/beniocarecafdskkkkk/ExatasLab/actions/runs/41123073614) terminou com sucesso para cliente, Miniflare/D1, build web e compilação isolada do Worker com Wrangler --dry-run. Isso **não é um deploy real**, nem comprova entrega de e-mails ou funcionamento no Android físico.
+
+## Preparação da Cloudflare sem acesso remoto
+
+Foi criada uma verificação automática de segurança da configuração do Worker experimental (`scripts/validate-contas-preview.mjs`) e uma configuração sintética exclusivamente para `wrangler deploy --dry-run`. A execução CI confirma que o bundle foi gerado sem segredos, sem migração de D1 e sem publicar arquivos na Cloudflare. O arquivo `.gitignore` impede o versionamento acidental de arquivos de credenciais, configurações locais e bundles de testes.
+
+O exemplo de preview usa o subdomínio workers.dev conhecido `kauanatanael673`, mas **o Worker de preview ainda não existe remotamente** e seus nomes/banco precisam ser conferidos na conta Cloudflare antes de criação. O roteador de preview adiciona o cabeçalho `X-Robots-Tag: noindex, nofollow, noarchive` às páginas estáticas para evitar indexação como site oficial.
+
+Não foi identificado acesso direto à conta Cloudflare pelos conectores disponíveis nesta conversa. Portanto, não é possível afirmar que o D1 remoto tenha sido criado, migrado, ou que um Worker tenha sido publicado. A etapa remota continua condicionada à execução autenticada na conta do proprietário.
