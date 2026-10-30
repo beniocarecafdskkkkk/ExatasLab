@@ -40,4 +40,10 @@ test('progress endpoints require a session, isolate users, and reject stale revi
  const post=await request('/api/progress',{method:'POST',body:{},cookie:alice});assert.equal(post.status,405);
  assert.equal((await request('/api/logout',{method:'POST',body:{},cookie:alice})).status,200);
  assert.equal((await request('/api/progress',{cookie:alice})).status,401);
+ const rejectedDelete=await request('/api/account',{method:'DELETE',body:{confirm:'NAO'},cookie:bob});
+ assert.equal(rejectedDelete.status,400);
+ const deleted=await request('/api/account',{method:'DELETE',body:{confirm:'EXCLUIR CONTA'},cookie:bob});
+ assert.equal(deleted.status,200);
+ assert.equal((await request('/api/progress',{cookie:bob})).status,401);
+ assert.equal((await db.prepare("SELECT count(*) n FROM auth_progress").first()).n,1);
 });
