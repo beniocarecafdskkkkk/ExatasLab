@@ -1,4 +1,5 @@
 import { page } from './ui.mjs';
+import { handleProgress } from './progress-api.mjs';
 const TTL = 600, SESSION_TTL = 3600;
 const COOKIE = '__Host-exataslab_session';
 const accepted = {message:'Se o endereço estiver autorizado, o código chegará em breve. Aguarde um minuto antes de tentar novamente.'};
@@ -42,10 +43,11 @@ export function createHandler({send=fetch,clock=()=>Math.floor(Date.now()/1000)}
     if(request.method==='GET' && url.pathname==='/') {
       const nonce=random(); return new Response(page(nonce),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`}});
     }
-    if(!['/api/login/request','/api/login/verify','/api/me','/api/logout'].includes(url.pathname)) throw new Failure(404,'Rota inexistente.');
-    if((url.pathname==='/api/me' && request.method!=='GET') || (url.pathname!=='/api/me' && request.method!=='POST')) throw new Failure(405,'Método não permitido.');
+    if(!['/api/login/request','/api/login/verify','/api/me','/api/logout','/api/progress'].includes(url.pathname)) throw new Failure(404,'Rota inexistente.');
+    const allowedMethod=url.pathname==='/api/me'?request.method==='GET':url.pathname==='/api/progress'?['GET','PUT'].includes(request.method):request.method==='POST';
+    if(!allowedMethod) throw new Failure(405,'Método não permitido.');
     // Same-origin only, including reads. No CORS wildcard or null/file origins.
-    if((request.method==='POST' && request.headers.get('Origin')!==origin) || request.headers.get('X-ExatasLab')!=='auth-pilot' || request.headers.get('Sec-Fetch-Site')==='cross-site') throw new Failure(403,'Origem não permitida.');
+    if((request.method!=='GET' && request.headers.get('Origin')!==origin) || request.headers.get('X-ExatasLab')!=='auth-pilot' || request.headers.get('Sec-Fetch-Site')==='cross-site') throw new Failure(403,'Origem não permitida.');
     const now=clock(), db=env.DB;
     const hash=v=>digest(env.AUTH_SECRET,v);
     const stmt=(sql,...args)=>db.prepare(sql).bind(...args);
@@ -103,6 +105,10 @@ export function createHandler({send=fetch,clock=()=>Math.floor(Date.now()/1000)}
     if(path==='/api/logout') {await body(request); await stmt('DELETE FROM auth_sessions WHERE digest=?',td).run();return json({message:'Sessão encerrada.'},200,{'Set-Cookie':cookie()});}
     const user=await stmt('SELECT u.id,u.email,s.expires FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.digest=? AND s.expires>?',td,now).first();
     if(!user)throw new Failure(401,'Entre novamente na conta.');
+    if(path==='/api/progress') {
+      if(request.method==='PUT') await limit('progress-write:'+user.id,30,3600);
+      return handleProgress({request,db,userId:user.id,now,respond:json});
+    }
     return json({user:{id:user.id,email:user.email},expiresAt:user.expires});
   } catch(e) {return json({message:e instanceof Failure?e.message:'Serviço temporariamente indisponível.'},e instanceof Failure?e.status:503);}
  };
