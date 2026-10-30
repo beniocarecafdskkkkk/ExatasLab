@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   criar-demo:
-    name: Testar e empacotar Demo 4.0.1 (sem deploy)
+    name: Testar e empacotar Demo 4.0.3 (sem deploy)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,7 +46,7 @@ jobs:
           python3 -m py_compile scripts/iniciar-demo-local.py tests/test_demo_local.py
           node scripts/build-public-site.mjs
           for file in dist/app/*.js; do node --check "$file"; done
-          node --test tests/demo-contracts.test.mjs
+          node --test tests/*.test.mjs
           python3 -m unittest discover -s tests -p 'test_*.py' -v
           test -s dist/index.html
           test -s dist/app/index.html
@@ -69,7 +69,7 @@ jobs:
           from pathlib import Path
           from datetime import datetime, timezone
           data = {
-              "release": "4.0.1-demo",
+              "release": "4.0.3-demo",
               "commit": os.environ["GITHUB_SHA"],
               "branch": "desenvolvimento/exataslab-4-0",
               "base_branch": "publicacao/exataslab",
@@ -85,7 +85,7 @@ jobs:
 
           git fetch --no-tags origin publicacao/exataslab
           {
-            printf '%s\n' 'ExatasLab 4.0.1 - DEMO NAO APROVADA'
+            printf '%s\n' 'ExatasLab 4.0.3 - DEMO NAO APROVADA'
             printf 'SHA do pacote: %s\n' "$GITHUB_SHA"
             printf 'Data UTC: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             printf '\n%s\n' 'TESTES AUTOMATICOS EXECUTADOS COM SUCESSO'
@@ -104,7 +104,7 @@ jobs:
           } > ExatasLab-DEMO/RELATORIO-DA-VERSAO.txt
 
           cat > ExatasLab-DEMO/LEIA-ME.txt <<'TXT'
-          ExatasLab 4.0.1 — DEMO DE VISTORIA PARA POP!_OS
+          ExatasLab 4.0.3 — DEMO DE VISTORIA PARA POP!_OS
           1. Extraia o ZIP inteiro.
           2. Abra o terminal na pasta extraida.
           3. Execute: bash INICIAR-DEMO-LINUX.sh
@@ -114,7 +114,7 @@ jobs:
           7. Leia VERSION.json, RELATORIO-DA-VERSAO.txt e COMO-AVALIAR.md.
           8. Para receber demos futuras automaticamente: bash RECEBER-DEMO-LINUX.sh --instalar
              (necessario GitHub CLI gh instalado e gh auth login).
-          9. O APK no pacote e uma versao de depuracao antiga; NAO e release 4.0.1.
+          9. O APK no pacote e uma versao de depuracao antiga; NAO e release 4.0.3.
           10. A vistoria nao altera a versao publica; nao importe sobre progresso valioso.
           TXT
 

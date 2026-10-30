@@ -110,3 +110,12 @@ test('backup de revisao antiga nao reusa escolhas de funcoes',()=>{
   const result=vm.runInContext('elValidateBackup(backup)',runtime);
   assert.equal(Object.hasOwn(result.newState.answers,'funcoes'),false);
 });
+
+test('backup restaura questão 4.0.3 e XP sem descartar resposta anterior',async()=>{
+ const {runtime,getBlob}=mockRuntime();
+ runtime.TOPICS[0].quiz.push({id:'funcoes-403-01',correct:0});runtime.EL_VALID_IDS.add('funcoes-403-01');
+ runtime.state.answers.funcoes.push({choice:0,correct:true});runtime.state.earned.push('funcoes-403-01');runtime.state.xp=20;
+ vm.runInContext('elExportProgress()',runtime);runtime.backup=JSON.parse(await getBlob().text());
+ const restored=vm.runInContext('elValidateBackup(backup)',runtime);
+ assert.equal(restored.newState.answers.funcoes[0].choice,2);assert.equal(restored.newState.answers.funcoes[1].choice,0);assert.equal(restored.newState.xp,20);assert.ok(restored.newState.earned.includes('funcoes-403-01'));
+});

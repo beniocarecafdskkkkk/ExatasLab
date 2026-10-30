@@ -15,6 +15,7 @@
     ]
   };
   const GLOSSARY = {
+"função par":"Domínio simétrico e f(−x)=f(x) para todo x: simetria no eixo y.","função ímpar":"Domínio simétrico e f(−x)=−f(x) para todo x: simetria na origem.","simetria de funções":"Correspondência entre pontos refletidos; paridade depende também do domínio.","deslocamento vertical":"f(x)+k move o gráfico k unidades verticalmente; k negativo desce.","deslocamento horizontal":"f(x−h) move h unidades horizontalmente; h positivo vai à direita.","reflexão gráfica":"−f(x) reflete no eixo x; f(−x) reflete no eixo y.","função módulo":"f(x)=|x| tem gráfico em V e mínimo zero. Não confundir com resto da divisão.","valor absoluto":"Distância até zero: |x|=√(x²), sempre não negativa.","concavidade":"Em ax²+bx+c, a positivo abre para cima e a negativo para baixo.","discriminante":"Δ=b²−4ac determina a quantidade de raízes reais de uma quadrática.","estudo de sinal":"Determinação dos intervalos em que a função é positiva, negativa ou zero.","inequação quadrática":"Desigualdade envolvendo expressão quadrática; ≥ e ≤ incluem as raízes quando pertinentes.",
     'variável':'Letra que representa um valor que pode variar ou que desejamos descobrir. Exemplo: x em f(x).',
     'coeficiente':'Número que multiplica uma variável. Em 3x² − 5x + 2, os coeficientes de x² e x são 3 e −5.',
     'termo constante':'Número sem variável. Em x² − 5x + 6, o termo constante é 6.',

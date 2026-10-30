@@ -15,7 +15,7 @@ const app = [
   'index.html', 'sw.js', 'manifest.webmanifest', 'icons/icon.svg',
   'reading-evolution.js', 'pedagogia-graficos.js',
   'curriculo-complementar.js', 'desafios-4.js',
-  'jornadas-literarias-4.js', 'integracao-4.js', 'navegacao-4.js'
+  'jornadas-literarias-4.js', 'integracao-4.js', 'navegacao-4.js', 'estudo-4.js'
 ];
 function requireFile(path) {
   if (!existsSync(path) || !statSync(path).isFile() || statSync(path).size === 0) {
