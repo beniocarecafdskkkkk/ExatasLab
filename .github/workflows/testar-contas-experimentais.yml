@@ -12,6 +12,8 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'scripts/build-public-site.mjs'
+      - 'app-router.test.mjs'
+      - 'wrangler.contas-preview.example.jsonc'
   pull_request:
     branches:
       - desenvolvimento/exataslab-4-0
@@ -24,6 +26,8 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'scripts/build-public-site.mjs'
+      - 'app-router.test.mjs'
+      - 'wrangler.contas-preview.example.jsonc'
 permissions:
   contents: read
 jobs:
@@ -46,6 +50,7 @@ jobs:
           node --check account-ui.mjs
           node --test account-client.test.mjs
           node --test sw-accounts.test.mjs
+          node --test app-router.test.mjs
       - name: Instalar dependências do Worker
         working-directory: experimental/contas/workers
         run: npm ci
