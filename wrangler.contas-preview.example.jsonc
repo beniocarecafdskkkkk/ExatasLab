@@ -16,7 +16,7 @@
     ]
   },
   "vars": {
-    "APP_ORIGIN": "https://exataslab-contas-preview.SEUSUBDOMINIO.workers.dev",
+    "APP_ORIGIN": "https://exataslab-contas-preview.kauanatanael673.workers.dev",
     "EMAIL_ENABLED": "false"
   },
   "d1_databases": [
