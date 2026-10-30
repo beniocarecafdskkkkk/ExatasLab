@@ -28,7 +28,7 @@ O progresso da PWA já instalada em `localhost:8765` fica associado a esse ender
 
 ## Limitações conhecidas
 
-O histórico diário começa quando esta funcionalidade passa a ser usada: respostas anteriores não recebem datas inventadas. Os títulos são indicadores pedagógicos de progresso, não certificados. O armazenamento é local ao navegador; não existe conta online com sincronização.
+O histórico diário começa quando esta funcionalidade passa a ser usada: respostas anteriores não recebem datas inventadas. Os títulos são indicadores pedagógicos de progresso, não certificados. Na versão publicada, o armazenamento permanece local ao navegador. Na branch experimental de contas, existe um cliente opcional e uma API de progresso em preparação, **sem implantação nem sincronização ativa para alunos**.
 
 A PWA mantém os arquivos próprios em cache, incluindo a nova biblioteca, mas **a renderização KaTeX ainda utiliza CDN** e pode não funcionar integralmente sem rede. Para acesso ao aplicativo por um endereço público, será necessária uma hospedagem HTTPS.
 
