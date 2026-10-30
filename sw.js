@@ -12,7 +12,7 @@ self.addEventListener("fetch",event=>{
   if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin)return;
   const url=new URL(request.url);
   // HTML e scripts: conferir a rede primeiro evita exibir uma versão antiga após git pull.
-  const updateFirst=request.mode==="navigate"||/\.(?:js|css|webmanifest)$/i.test(url.pathname);
+  const updateFirst=request.mode==="navigate"||/\.(?:m?js|css|webmanifest)$/i.test(url.pathname);
   if(updateFirst){
     event.respondWith((async()=>{
       try{
