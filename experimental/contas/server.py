@@ -2,6 +2,9 @@
 import hashlib
 import hmac
 import json
+import os
+from urllib.parse import urlsplit
+from mailer import SMTPMailer, normalize_email
 import re
 import secrets
 import sqlite3
@@ -24,11 +27,15 @@ def canonical(value):
 
 
 class Accounts:
-    def __init__(self, path, deliver, clock=time.time):
+    def __init__(self, path, deliver, clock=time.time, *, real_email=False, secret=None):
+        if real_email and (not isinstance(secret,str) or len(secret)<64):
+            raise ValueError("Modo SMTP exige EXATASLAB_AUTH_SECRET com pelo menos 64 caracteres aleatórios.")
+        self.real_email = real_email
         self.db = sqlite3.connect(path, isolation_level=None)
         self.db.execute('PRAGMA foreign_keys=ON')
         self.deliver, self.clock = deliver, clock
         self.db.executescript('''
+          CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, start INTEGER, count INTEGER);
           CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL);
           CREATE TABLE IF NOT EXISTS challenges (email TEXT PRIMARY KEY, digest TEXT, expires INTEGER, attempts INTEGER, sent INTEGER);
@@ -37,16 +44,37 @@ class Accounts:
           CREATE TABLE IF NOT EXISTS requests (user_id TEXT REFERENCES users(id), key TEXT, digest TEXT, revision INTEGER, PRIMARY KEY(user_id,key));
           CREATE TABLE IF NOT EXISTS entitlements (user_id TEXT PRIMARY KEY REFERENCES users(id), expires INTEGER);
         ''')
-        self.db.execute('INSERT OR IGNORE INTO config VALUES (?,?)', ('pepper', secrets.token_hex(32)))
-        self.pepper = self.db.execute('SELECT value FROM config WHERE key=?', ('pepper',)).fetchone()[0].encode()
+        if secret:
+            self.pepper = secret.encode()
+        else:
+            self.db.execute('INSERT OR IGNORE INTO config VALUES (?,?)', ('pepper', secrets.token_hex(32)))
+            self.pepper = self.db.execute('SELECT value FROM config WHERE key=?', ('pepper',)).fetchone()[0].encode()
 
     def digest(self, text):
         return hmac.new(self.pepper, text.encode(), hashlib.sha256).hexdigest()
 
+    def limit(self, bucket, maximum, window):
+        now = int(self.clock())
+        bucket = self.digest('limit:'+bucket)
+        self.db.execute('DELETE FROM limits WHERE start<?', (now-86400,))
+        row = self.db.execute('SELECT start,count FROM limits WHERE bucket=?',(bucket,)).fetchone()
+        if row and now-row[0]<window:
+            if row[1]>=maximum:
+                raise Failure(429, 'Limite temporário atingido. Tente mais tarde.')
+            self.db.execute('UPDATE limits SET count=count+1 WHERE bucket=?',(bucket,))
+        else:
+            self.db.execute('INSERT OR REPLACE INTO limits VALUES (?,?,1)',(bucket,now))
+
     def email(self, email):
-        if not isinstance(email, str) or len(email) > 200 or not re.fullmatch(r'[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.test', email.strip()):
+        try:
+            normalized = normalize_email(email)
+        except ValueError:
+            raise Failure(400, 'Informe um endereço de e-mail válido.')
+        if not self.real_email and not normalized.endswith('.test'):
             raise Failure(400, 'Use somente um e-mail fictício terminado em .test.')
-        return email.strip().lower()
+        if self.real_email and normalized.endswith('.test'):
+            raise Failure(400, 'Este endereço é reservado para testes locais.')
+        return normalized
 
     def issue(self, email):
         email = self.email(email)
@@ -54,10 +82,17 @@ class Accounts:
         row = self.db.execute('SELECT sent FROM challenges WHERE email=?', (email,)).fetchone()
         if row and now - row[0] < 60:
             raise Failure(429, 'Aguarde um minuto para solicitar outro código.')
+        self.limit('send:'+email,5,3600)
+        self.limit('send-global',100,3600)
         code = str(secrets.randbelow(100_000_000)).zfill(8)
         self.db.execute('INSERT OR REPLACE INTO challenges VALUES (?,?,?,?,?)', (email, self.digest(email+':'+code), now+600, 0, now))
-        self.deliver(email, code)
-        return {'message': 'Código de teste disponível no terminal do servidor.'}
+        try:
+            self.deliver(email, code)
+        except Exception:
+            # Falha após aceitação SMTP pode ser ambígua: invalidar por segurança.
+            self.db.execute('UPDATE challenges SET expires=0 WHERE email=?',(email,))
+            raise Failure(503, 'Não foi possível concluir o envio. Aguarde e solicite outro código.')
+        return {'message': 'Se o endereço puder receber mensagens, o código chegará em breve. Confira também o spam.' if self.real_email else 'Código de teste disponível no terminal do servidor.'}
 
     def verify(self, email, code):
         email = self.email(email)
@@ -149,7 +184,11 @@ class Accounts:
             raise
 
 
-def handler(accounts):
+def handler(accounts, public_origin=None):
+    if accounts.real_email:
+        parsed = urlsplit(public_origin or "")
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.path or parsed.query or parsed.fragment:
+            raise ValueError("Modo SMTP exige EXATASLAB_PUBLIC_ORIGIN HTTPS, sem caminho.")
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
             super().setup()
@@ -171,11 +210,17 @@ def handler(accounts):
             self.wfile.write(raw)
 
         def run_request(self):
-            host = '127.0.0.1:'+str(self.server.server_port)
+            origin = public_origin or 'http://127.0.0.1:'+str(self.server.server_port)
+            host = urlsplit(origin).netloc
+            secure = '; Secure' if accounts.real_email else ''
             if self.headers.get('Host') != host:
                 raise Failure(403, 'Host não permitido.')
             if self.command == 'GET' and self.path == '/':
-                raw = Path(__file__).with_name('index.html').read_bytes()
+                html = Path(__file__).with_name('index.html').read_text()
+                if accounts.real_email:
+                    html = html.replace('Laboratório local: use contas e backups fictícios. Não envia e-mails, não recebe pagamentos e não modifica o progresso do aplicativo.', 'Ambiente de avaliação com envio por e-mail. Use somente contas autorizadas para o piloto e backups fictícios.')
+                    html = html.replace('E-mail fictício','E-mail').replace('value="aluno@exemplo.test"','placeholder="voce@dominio.com"').replace('Código exibido no terminal','Código recebido por e-mail').replace('Entrar na conta de teste','Entrar na conta')
+                raw = html.encode()
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/html; charset=utf-8')
                 self.send_header('Cache-Control', 'no-store')
@@ -195,7 +240,7 @@ def handler(accounts):
                 if match:
                     return self.respond(200, accounts.read(token, int(match[1])))
                 raise Failure(404, 'Rota não encontrada.')
-            if self.headers.get('Origin') != 'http://'+host or self.headers.get('X-ExatasLab') != 'local-demo' or self.headers.get('Content-Type') != 'application/json':
+            if self.headers.get('Origin') != origin or self.headers.get('X-ExatasLab') != 'local-demo' or self.headers.get('Content-Type') != 'application/json':
                 raise Failure(403, 'Origem ou formato não permitido.')
             try:
                 length = int(self.headers.get('Content-Length','0'))
@@ -209,14 +254,16 @@ def handler(accounts):
                 raise Failure(400, 'JSON inválido.')
             if not isinstance(data, dict):
                 raise Failure(400, 'Objeto JSON obrigatório.')
+            if self.path.startswith('/api/login/'):
+                accounts.limit('login-ip:'+self.client_address[0],30,600)
             if self.path == '/api/login/request':
                 return self.respond(200, accounts.issue(data.get('email')))
             if self.path == '/api/login/verify':
                 new = accounts.verify(data.get('email'), data.get('code'))
-                return self.respond(200, {'ok':True}, 'session='+new+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600')
+                return self.respond(200, {'ok':True}, 'session='+new+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600'+secure)
             if self.path == '/api/logout':
                 accounts.logout(token)
-                return self.respond(200, {'ok':True}, 'session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+                return self.respond(200, {'ok':True}, 'session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'+secure)
             if self.path == '/api/progress':
                 return self.respond(200, accounts.save(token,data.get('backup'),data.get('baseRevision'),data.get('requestId')))
             raise Failure(404, 'Rota não encontrada.')
@@ -239,11 +286,19 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8788)
     parser.add_argument('--db', default=str(Path(__file__).with_name('contas-demo.sqlite3')))
+    parser.add_argument('--email-mode',choices=['console','smtp'],default='console')
     args = parser.parse_args()
-    accounts = Accounts(args.db, lambda email,code: print(f'[SOMENTE TESTE] {email}: {code}', flush=True))
-    server = HTTPServer(('127.0.0.1',args.port),handler(accounts))
+    real = args.email_mode=='smtp'
+    os.umask(0o077)
+    try:
+        deliver = SMTPMailer() if real else lambda email,code: print(f'[SOMENTE TESTE] {email}: {code}', flush=True)
+        accounts = Accounts(args.db,deliver,real_email=real,secret=os.environ.get('EXATASLAB_AUTH_SECRET') if real else None)
+        origin = os.environ.get('EXATASLAB_PUBLIC_ORIGIN') if real else None
+        server = HTTPServer(('127.0.0.1',args.port),handler(accounts,origin))
+    except (ValueError,OSError):
+        parser.exit(2,'Configuração inválida ou serviço indisponível. Consulte SMTP.md; credenciais não serão exibidas.\n')
     server.timeout = 10
-    print(f'DEMO LOCAL — use dados fictícios. Abra http://127.0.0.1:{server.server_port}', flush=True)
+    print(f'PILOTO SMTP — acesso somente pelo proxy HTTPS configurado.' if real else f'DEMO LOCAL — use dados fictícios. Abra http://127.0.0.1:{server.server_port}', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
