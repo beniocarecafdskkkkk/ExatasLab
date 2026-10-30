@@ -40,3 +40,18 @@
 - main, publicacao/exataslab e o Worker público shy-wood-d0a3 não foram alterados.
 - Progresso local não é apagado por login, falha de rede, conflito ou logout.
 - A fase 2 de interface e novas funções pedagógicas continua suspensa até validar a infraestrutura.
+
+
+## Verificação adicional após autorização para continuar
+
+A execução do GitHub Actions de ID 41115105789 comprovou **7 testes do cliente web aprovados**, mas o job terminou com falha no teste da PWA porque o teste não simulava a API de Cache Storage. Isso impediu os testes seguintes (Miniflare/D1 e build) de serem executados. A simulação foi corrigida no arquivo `sw-accounts.test.mjs` para aguardar a promessa e fornecer um cache de teste; **a correção ainda requer confirmação por CI**.
+
+Como melhoria de preservação, a substituição de um backup já existente na nuvem agora solicita a exportação prévia da versão remota e uma confirmação digitada; o teste do cliente verifica a sequência de ações. A exportação solicitada pelo navegador **não garante**, por si só, que o usuário salvou o arquivo; a interface exige que ele confirme essa etapa.
+
+Também foram acrescentados:
+- `wrangler.contas-preview.example.jsonc`: configuração separada para Worker de testes, D1 isolado e ativos estáticos sob mesma origem, com `run_worker_first` dedicado a `/api` e `/api/*`.
+- `app-router.test.mjs`: testes de separação entre APIs e arquivos públicos, e verificação de que a configuração de preview não aponta para o Worker público.
+- `docs/TESTES-E-IMPLANTACAO-CONTAS.md`: instruções de testes e condições para uma implantação **somente após autorização separada**.
+- Workflow de testes atualizado para incorporar as verificações novas.
+
+**Situação do CI no momento da revisão:** última execução solicitada pelo GitHub estava na fila (`queued`), sem resultado dos testes completos. Não existe aprovação da suíte integral, build Android ou operação real em Cloudflare.
