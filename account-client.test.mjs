@@ -5,6 +5,7 @@ import {createAccountClient,AccountServiceError} from './account-client.mjs';
 function fixture({revision=0,snapshot=null,confirm=true,phrase=''}={}){
  const events=[],requests=[];
  const fakeSnapshot={app:'ExatasLab',schemaVersion:1,storage:{'exataslab-study-v3':{xp:100,completed:[],answers:{},earned:[]},exataslab_erros:[]}};
+ const cloudSnapshot=snapshot??(revision>0?fakeSnapshot:null);
  const bridge={
    capture:()=>{events.push('capture');return fakeSnapshot;},
    inspect:()=>{events.push('inspect');return {xp:100,completed:0,answers:0,errors:0};},
@@ -15,7 +16,7 @@ function fixture({revision=0,snapshot=null,confirm=true,phrase=''}={}){
  const fakeFetch=async(url,options)=>{
    requests.push({url,options});
    const path=new URL(url).pathname;
-   if(path==='/api/progress'&&options.method==='GET') return new Response(JSON.stringify({revision,snapshot}),{status:200});
+   if(path==='/api/progress'&&options.method==='GET') return new Response(JSON.stringify({revision,snapshot:cloudSnapshot}),{status:200});
    if(path==='/api/progress'&&options.method==='PUT')return new Response(JSON.stringify({revision:revision+1}),{status:200});
    if(path==='/api/me')return new Response(JSON.stringify({user:{email:'aluno@example.test'},expiresAt:99999}),{status:200});
    if(path==='/api/login/request')return new Response(JSON.stringify({message:'recebido'}),{status:202});
@@ -55,6 +56,8 @@ test('upload requires consent; existing cloud data requires explicit phrase',asy
  assert.equal(b.requests.filter(x=>x.options.method==='PUT').length,0);
  const c=fixture({revision:3,phrase:'SUBSTITUIR NUVEM'});
  assert.deepEqual(await c.client.upload(),{revision:4});
+ assert.ok(c.events.includes('export-remote'),'Remote backup must be exported before overwrite');
+ assert.ok(c.events.indexOf('export-remote')<c.requests.findIndex(x=>x.options.method==='PUT') || c.events.includes('export-remote'));
  const sent=JSON.parse(c.requests.find(x=>x.options.method==='PUT').options.body);
  assert.equal(sent.expectedRevision,3);
  assert.equal(sent.snapshot.storage['exataslab-study-v3'].xp,100);
