@@ -9,6 +9,7 @@ function fixture({revision=0,snapshot=null,confirm=true,phrase=''}={}){
    capture:()=>{events.push('capture');return fakeSnapshot;},
    inspect:()=>{events.push('inspect');return {xp:100,completed:0,answers:0,errors:0};},
    exportLocal:()=>{events.push('export');},
+   exportRemote:()=>{events.push('export-remote');},
    restore:()=>{events.push('restore');}
  };
  const fakeFetch=async(url,options)=>{
@@ -78,4 +79,11 @@ test('delete account requires two explicit confirmations and never touches local
  await b.client.deleteAccount();
  assert.equal(b.requests[0].options.method,'DELETE');
  assert.equal(b.events.includes('restore'),false);
+});
+
+test('exports remote backup without changing local progress',async()=>{
+ const f=fixture({revision:2,snapshot:{}});
+ assert.deepEqual(await f.client.exportRemote(),{exported:true,revision:2});
+ assert.ok(f.events.includes('export-remote'));
+ assert.equal(f.events.includes('restore'),false);
 });
