@@ -9,7 +9,7 @@ const output = join(root, 'dist');
 
 const marketing = [
   'index.html', 'preview.png', 'preview.svg', 'robots.txt',
-  'downloads/ExatasLab-4.0-Beta.apk', 'downloads/SHA256.txt'
+  'downloads/ExatasLab-4.0-Beta.apk', 'downloads/SHA256.txt', 'doacoes.json'
 ];
 const app = [
   'index.html', 'sw.js', 'manifest.webmanifest', 'icons/icon.svg',
@@ -46,6 +46,23 @@ function copy(from, to) {
 }
 for (const file of marketing) copy(join(publicSource, file), join(output, file));
 for (const file of app) copy(join(root, file), join(output, 'app', file));
+// Cloudflare Web Analytics carrega apenas no hostname oficial; demo local não envia dados.
+const analytics = `<script id="exataslab-web-analytics">
+if (location.hostname === 'shy-wood-d0a3.kauanatanael673.workers.dev') {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.dataset.cfBeacon = JSON.stringify({token: '1b6b44fc1b174642a8dee855666e5857'});
+  document.head.appendChild(beacon);
+}
+</script>`;
+for (const page of ['index.html', 'app/index.html']) {
+  const path = join(output, page);
+  const html = readFileSync(path, 'utf8');
+  if (!html.includes('</body>')) throw new Error(`Página sem fechamento de body: ${page}`);
+  writeFileSync(path, html.replace('</body>', analytics + '\\n</body>'));
+}
+
 // Analytics somente no build web e no hostname público; nunca no APK ou localhost.
 const analytics = `<script id="exataslab-web-analytics">
 if (location.hostname === 'shy-wood-d0a3.kauanatanael673.workers.dev') {
