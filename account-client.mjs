@@ -73,8 +73,15 @@ export function createAccountClient({
       if(remote.revision===0) {
         if(!confirmAction('Enviar uma cópia do progresso deste dispositivo para sua conta? Os dados locais serão mantidos.')) return {cancelled:true};
       } else {
-        if(!confirmAction('Sua conta já contém progresso. Substituir a cópia na nuvem não altera o progresso deste dispositivo, mas pode apagar o histórico remoto anterior.')) return {cancelled:true};
-        if(confirmPhrase('Digite SUBSTITUIR NUVEM para confirmar a substituição remota:')!=='SUBSTITUIR NUVEM') return {cancelled:true};
+        if(!remote.snapshot)throw new AccountServiceError('A conta informa uma revisão, mas não apresenta backup. Substituição bloqueada.');
+        const previous=bridge.inspect(remote.snapshot);
+        const warning='Sua conta já contém '+previous.xp+' XP, '+previous.completed+
+          ' trilhas e '+previous.errors+' erros. Substituir pode apagar essa versão da nuvem. '+
+          'Primeiro será solicitado o download de uma cópia remota de segurança.';
+        if(!confirmAction(warning)) return {cancelled:true};
+        bridge.exportRemote(remote.snapshot);
+        if(confirmPhrase('Confirme que salvou o backup remoto. Digite SUBSTITUIR NUVEM:')!=='SUBSTITUIR NUVEM')
+          return {cancelled:true};
       }
       return request('/api/progress','PUT',{expectedRevision:remote.revision,snapshot});
     },
