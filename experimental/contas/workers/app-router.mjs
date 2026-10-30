@@ -17,5 +17,8 @@ export default {
       return new Response('Recursos estáticos indisponíveis.',{status:503,headers:{'Cache-Control':'no-store'}});
     }
     return env.ASSETS.fetch(request);
+  },
+  scheduled(controller,env,ctx){
+    return authWorker.scheduled(controller,env,ctx);
   }
 };
