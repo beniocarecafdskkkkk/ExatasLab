@@ -43,8 +43,8 @@ export function createHandler({send=fetch,clock=()=>Math.floor(Date.now()/1000)}
     if(request.method==='GET' && url.pathname==='/') {
       const nonce=random(); return new Response(page(nonce),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':`default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`}});
     }
-    if(!['/api/login/request','/api/login/verify','/api/me','/api/logout','/api/progress'].includes(url.pathname)) throw new Failure(404,'Rota inexistente.');
-    const allowedMethod=url.pathname==='/api/me'?request.method==='GET':url.pathname==='/api/progress'?['GET','PUT'].includes(request.method):request.method==='POST';
+    if(!['/api/login/request','/api/login/verify','/api/me','/api/logout','/api/progress','/api/account'].includes(url.pathname)) throw new Failure(404,'Rota inexistente.');
+    const allowedMethod=url.pathname==='/api/me'?request.method==='GET':url.pathname==='/api/progress'?['GET','PUT'].includes(request.method):url.pathname==='/api/account'?request.method==='DELETE':request.method==='POST';
     if(!allowedMethod) throw new Failure(405,'Método não permitido.');
     // Same-origin only, including reads. No CORS wildcard or null/file origins.
     if((request.method!=='GET' && request.headers.get('Origin')!==origin) || request.headers.get('X-ExatasLab')!=='auth-pilot' || request.headers.get('Sec-Fetch-Site')==='cross-site') throw new Failure(403,'Origem não permitida.');
@@ -105,6 +105,20 @@ export function createHandler({send=fetch,clock=()=>Math.floor(Date.now()/1000)}
     if(path==='/api/logout') {await body(request); await stmt('DELETE FROM auth_sessions WHERE digest=?',td).run();return json({message:'Sessão encerrada.'},200,{'Set-Cookie':cookie()});}
     const user=await stmt('SELECT u.id,u.email,s.expires FROM auth_sessions s JOIN auth_users u ON u.id=s.user_id WHERE s.digest=? AND s.expires>?',td,now).first();
     if(!user)throw new Failure(401,'Entre novamente na conta.');
+    if(path==='/api/account') {
+      const confirmation=await body(request);
+      if(Object.keys(confirmation).length!==1 || confirmation.confirm!=='EXCLUIR CONTA')
+        throw new Failure(400,'Confirmação de exclusão inválida.');
+      await limit('delete-account:'+user.id,3,3600);
+      // A transaction ensures the session and backup are deleted together.
+      await db.batch([
+        stmt('DELETE FROM auth_progress WHERE user_id=?',user.id),
+        stmt('DELETE FROM auth_sessions WHERE user_id=?',user.id),
+        stmt('DELETE FROM auth_challenges WHERE email=?',user.email),
+        stmt('DELETE FROM auth_users WHERE id=?',user.id)
+      ]);
+      return json({message:'Conta e progresso remoto excluídos. O progresso local não foi alterado.'},200,{'Set-Cookie':cookie()});
+    }
     if(path==='/api/progress') {
       if(request.method==='PUT') await limit('progress-write:'+user.id,30,3600);
       return handleProgress({request,db,userId:user.id,now,respond:json});
