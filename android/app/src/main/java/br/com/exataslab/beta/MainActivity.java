@@ -57,7 +57,15 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
+                WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());
+                // Módulos ES .mjs exigem MIME JavaScript estrito no WebView.
+                // Não interceptar sites externos nem mudar a origem dos dados locais.
+                Uri uri = request.getUrl();
+                if (response != null && APP_ORIGIN.equals(uri.getScheme() + "://" + uri.getHost())
+                        && uri.getPath() != null && uri.getPath().endsWith(".mjs")) {
+                    response.setMimeType("text/javascript");
+                }
+                return response;
             }
 
             @Override
