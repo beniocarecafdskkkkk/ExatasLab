@@ -1,5 +1,6 @@
 import { page } from './ui.mjs';
 import { handleProgress } from './progress-api.mjs';
+import { cleanupAuthData } from './cleanup.mjs';
 const TTL = 600, SESSION_TTL = 3600;
 const COOKIE = '__Host-exataslab_session';
 const accepted = {message:'Se o endereço estiver autorizado, o código chegará em breve. Aguarde um minuto antes de tentar novamente.'};
@@ -127,4 +128,10 @@ export function createHandler({send=fetch,clock=()=>Math.floor(Date.now()/1000)}
   } catch(e) {return json({message:e instanceof Failure?e.message:'Serviço temporariamente indisponível.'},e instanceof Failure?e.status:503);}
  };
 }
-export default {fetch:createHandler()};
+export default {
+  fetch:createHandler(),
+  scheduled(controller,env,ctx) {
+    if(!env.DB)throw new Error('DB binding missing');
+    ctx.waitUntil(cleanupAuthData(env.DB,Math.floor(Date.now()/1000)));
+  }
+};
