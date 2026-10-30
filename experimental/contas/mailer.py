@@ -1,8 +1,11 @@
 """Entrega SMTP com TLS obrigatório. Credenciais somente por ambiente."""
 import os
 import re
+import json
 import smtplib
 import ssl
+import urllib.error
+import urllib.request
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 
@@ -67,3 +70,51 @@ class SMTPMailer:
             refused = smtp.send_message(message,from_addr=self.sender,to_addrs=[recipient])
             if refused:
                 raise smtplib.SMTPException('Destinatário recusado.')
+
+
+class ResendMailer:
+    """Entrega pela API HTTPS do Resend. A chave existe somente no servidor."""
+    ENDPOINT = 'https://api.resend.com/emails'
+
+    def __init__(self, env=None, opener=urllib.request.urlopen):
+        env = os.environ if env is None else env
+        self.api_key = env.get('EXATASLAB_RESEND_API_KEY', '')
+        if not re.fullmatch(r're_[A-Za-z0-9_-]{20,}', self.api_key):
+            raise ValueError('Chave da API do Resend ausente ou inválida; consulte SMTP.md.')
+        try:
+            self.sender = normalize_email(env['EXATASLAB_MAIL_FROM'])
+        except (KeyError, ValueError):
+            raise ValueError('Remetente inválido ou ausente.')
+        self.opener = opener
+
+    def __call__(self, recipient, code):
+        recipient = normalize_email(recipient)
+        if recipient.endswith('.test') or not re.fullmatch(r'[0-9]{8}', code):
+            raise ValueError('Destino ou código de entrega inválido.')
+        body = {
+            'from': self.sender,
+            'to': [recipient],
+            'subject': 'Seu código de acesso ao ExatasLab',
+            'text': f'Seu código de acesso ao ExatasLab é: {code}\n\nEle expira em 10 minutos e só pode ser usado uma vez.\nNão compartilhe este código. Se você não solicitou acesso, ignore esta mensagem.\n',
+        }
+        request = urllib.request.Request(
+            self.ENDPOINT,
+            data=json.dumps(body, ensure_ascii=False).encode(),
+            headers={
+                'Authorization': 'Bearer '+self.api_key,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'User-Agent': 'ExatasLab-auth/0.1',
+            },
+            method='POST',
+        )
+        try:
+            with self.opener(request, timeout=10) as response:
+                if not 200 <= response.status < 300:
+                    raise RuntimeError('Provedor recusou o envio.')
+                result = json.loads(response.read(16_384))
+                if not isinstance(result, dict) or not isinstance(result.get('id'), str):
+                    raise RuntimeError('Resposta inesperada do provedor.')
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError, RuntimeError):
+            # Não propaga corpo HTTP, chave ou resposta detalhada do provedor.
+            raise RuntimeError('Falha genérica na entrega do código.')

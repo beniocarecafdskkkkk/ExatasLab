@@ -4,7 +4,7 @@ import hmac
 import json
 import os
 from urllib.parse import urlsplit
-from mailer import SMTPMailer, normalize_email
+from mailer import ResendMailer, SMTPMailer, normalize_email
 import re
 import secrets
 import sqlite3
@@ -286,12 +286,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8788)
     parser.add_argument('--db', default=str(Path(__file__).with_name('contas-demo.sqlite3')))
-    parser.add_argument('--email-mode',choices=['console','smtp'],default='console')
+    parser.add_argument('--email-mode',choices=['console','smtp','resend'],default='console')
     args = parser.parse_args()
-    real = args.email_mode=='smtp'
+    real = args.email_mode in ('smtp','resend')
     os.umask(0o077)
     try:
-        deliver = SMTPMailer() if real else lambda email,code: print(f'[SOMENTE TESTE] {email}: {code}', flush=True)
+        deliver = ResendMailer() if args.email_mode=='resend' else SMTPMailer() if args.email_mode=='smtp' else lambda email,code: print(f'[SOMENTE TESTE] {email}: {code}', flush=True)
         accounts = Accounts(args.db,deliver,real_email=real,secret=os.environ.get('EXATASLAB_AUTH_SECRET') if real else None)
         origin = os.environ.get('EXATASLAB_PUBLIC_ORIGIN') if real else None
         server = HTTPServer(('127.0.0.1',args.port),handler(accounts,origin))

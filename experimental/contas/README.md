@@ -2,7 +2,7 @@
 
 Implementado em 30/10/2026. Não publicado.
 
-**Atualização:** autenticação própria com entrega SMTP e modo HTTPS preparada. Consulte [SMTP.md](SMTP.md) para requisitos, testes e limites. As instruções abaixo descrevem o modo console local. Sem dependências Python externas.
+**Atualização:** autenticação própria com entrega por Resend/SMTP e modo HTTPS preparada. Consulte [SMTP.md](SMTP.md) para requisitos, testes e limites. As instruções abaixo descrevem o modo console local. Sem dependências Python externas.
 
 ## Executar no Mac ou Pop!_OS
 

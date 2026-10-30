@@ -5,13 +5,47 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-from mailer import SMTPMailer, normalize_email
+from mailer import ResendMailer, SMTPMailer, normalize_email
 from server import Accounts, Failure, handler
 
 ENV = {'EXATASLAB_SMTP_HOST':'smtp.example.invalid','EXATASLAB_SMTP_USERNAME':'test-user','EXATASLAB_SMTP_PASSWORD':'test-secret','EXATASLAB_MAIL_FROM':'acesso@example.invalid'}
+RESEND_ENV = {'EXATASLAB_RESEND_API_KEY':'re_'+('A'*32),'EXATASLAB_MAIL_FROM':'acesso@example.com'}
+
+
+class FakeResponse:
+    status = 200
+    def __init__(self, body=b'{"id":"email_test_123"}'):
+        self.body=body
+    def __enter__(self):return self
+    def __exit__(self,*_):pass
+    def read(self,n):return self.body[:n]
 
 
 class MailerTests(unittest.TestCase):
+    def test_resend_https_request_shape_and_api_key_is_header_only(self):
+        calls=[]
+        def opener(request,timeout):
+            calls.append((request,timeout));return FakeResponse()
+        mailer=ResendMailer(RESEND_ENV,opener)
+        mailer('student@example.net','12345678')
+        request,timeout=calls[0]
+        self.assertEqual(request.full_url,'https://api.resend.com/emails')
+        self.assertEqual(request.get_method(),'POST');self.assertEqual(timeout,10)
+        self.assertEqual(request.get_header('Authorization'),'Bearer '+RESEND_ENV['EXATASLAB_RESEND_API_KEY'])
+        self.assertNotIn(RESEND_ENV['EXATASLAB_RESEND_API_KEY'],request.data.decode())
+        payload=json.loads(request.data)
+        self.assertEqual(payload['to'],['student@example.net'])
+        self.assertIn('12345678',payload['text']);self.assertIn('10 minutos',payload['text'])
+
+    def test_resend_provider_errors_and_bad_responses_do_not_leak(self):
+        for opener in [lambda *_,**__: (_ for _ in ()).throw(RuntimeError('secret internal')),lambda *_,**__:FakeResponse(b'not json'),lambda *_,**__:FakeResponse(b'{}')]:
+            with self.assertRaises(RuntimeError) as ctx:ResendMailer(RESEND_ENV,opener)('student@example.net','12345678')
+            self.assertNotIn('secret',str(ctx.exception))
+
+    def test_resend_requires_api_key_and_valid_from_address(self):
+        for env in [{},dict(RESEND_ENV,EXATASLAB_RESEND_API_KEY='bad'),dict(RESEND_ENV,EXATASLAB_MAIL_FROM='bad')]:
+            with self.assertRaises(ValueError):ResendMailer(env)
+
     def test_starttls_before_auth_and_message(self):
         with patch('mailer.smtplib.SMTP') as factory:
             smtp=factory.return_value.__enter__.return_value
