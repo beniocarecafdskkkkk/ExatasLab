@@ -18,7 +18,7 @@ export function createAccountClient({
   }
   if (typeof fetcher!=='function' || !bridge || typeof bridge.capture!=='function' ||
       typeof bridge.inspect!=='function' || typeof bridge.exportLocal!=='function' ||
-      typeof bridge.restore!=='function' || typeof confirmAction!=='function' ||
+      typeof bridge.restore!=='function' || typeof bridge.exportRemote!=='function' || typeof confirmAction!=='function' ||
       typeof confirmPhrase!=='function') throw new Error('Dependências incompletas.');
 
   async function request(path, method='GET', data) {
@@ -57,6 +57,13 @@ export function createAccountClient({
     },
     async logout(){return request('/api/logout','POST',{});},
     async remote(){return request('/api/progress');},
+    async exportRemote(){
+      const remote=await request('/api/progress');
+      if(!remote.snapshot)throw new AccountServiceError('Não existe backup na nuvem para exportar.');
+      bridge.inspect(remote.snapshot);
+      bridge.exportRemote(remote.snapshot);
+      return {exported:true,revision:remote.revision};
+    },
     async upload() {
       // Capture and validate the existing local state but never change it.
       const snapshot=bridge.capture();
