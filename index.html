@@ -1120,6 +1120,18 @@ if ("serviceWorker" in navigator) {
     {title:'Inep — Provas e gabaritos do Enem',url:'https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enem/provas-e-gabaritos'}
   ];
 
+  /* INICIO_FUNCOES_BETA: teoria e exemplos introdutorios, sem alterar gabaritos */
+  advancedFuncoesTopic.theory.unshift(
+    {"title":"0. Aprenda do zero: o que é uma função afim?","body":"<p>Imagine uma entrega que custa 5 reais fixos e mais 2 reais por quilômetro. Com 1 quilômetro, você paga 7 reais; com 3 quilômetros, paga 11 reais. O preço <strong>depende</strong> da distância. Essa dependência é a ideia de uma função.</p><p>Primeiro descubra o que muda (distância) e o que depende disso (preço). Só depois vamos dar nomes às letras.</p>"},
+    {"title":"0.1. Da história para uma regra com letras","body":"<p>Chamamos de <strong>x</strong> a distância da entrega. Então o preço será <strong>f(x) = 2x + 5</strong>. A expressão f(x) significa o preço para uma distância x; a letra f apenas identifica a regra.</p><p>Se x = 2, o preço é 2 vezes 2 mais 5: <strong>9 reais</strong>. A letra representa um número que podemos escolher.</p><details><summary>Aquecimento: quanto custa a entrega de 4 km?</summary><p>2 vezes 4 é 8; com os 5 reais fixos, fica <strong>13 reais</strong>.</p></details>"},
+    {"title":"0.2. Entenda a inclinação e o valor inicial","body":"<p>Na forma <strong>f(x) = ax + b</strong>, o número <strong>a</strong> informa quanto a saída muda quando x aumenta uma unidade. No exemplo, a = 2: cada quilômetro acrescenta 2 reais. O número <strong>b</strong> é o valor inicial, quando x = 0: aqui b = 5.</p><p>Se a for positivo, o gráfico é uma reta que sobe da esquerda para a direita; se negativo, desce; se a = 0, a saída é constante.</p>"},
+    {"title":"0.3. Gráfico, domínio e raiz com calma","body":"<p>Monte uma tabelinha: para x = 0, o preço é 5; para x = 1, é 7; para x = 2, é 9. No gráfico, os pontos (0,5), (1,7) e (2,9) ficam numa reta.</p><p>Domínio são as entradas permitidas: no exemplo, distâncias maiores ou iguais a zero. Imagem são os valores de preço produzidos. <strong>Raiz</strong> é uma entrada que tornaria a saída zero, mas nem toda raiz algébrica representa uma distância possível numa situação real.</p>"},
+    {"title":"0.4. Revisão rápida: função afim","body":"<p><strong>Resumo:</strong> f(x) = ax + b. O coeficiente a indica a variação por unidade; b indica a saída para x = 0. O gráfico é uma reta. Quando a não é zero, a raiz algébrica resolve ax + b = 0. Confira sempre as restrições da situação.</p><details><summary>Teste de revisão: f(x) = 3x + 1. Qual é f(2)?</summary><p>3 vezes 2 mais 1 é <strong>7</strong>.</p></details>"}
+  );
+  advancedFuncoesTopic.examples.unshift(
+    {"title":"Aquecimento guiado: preço de uma entrega","problem":"Uma loja cobra 5 reais fixos e 2 reais por quilômetro. Quanto custará uma entrega de 4 quilômetros?","steps":["Anote a taxa fixa: 5 reais.","Multiplique a distância pelo preço por quilômetro: 4 vezes 2 = 8 reais.","Some as partes: 5 + 8 = 13 reais.","Escreva a regra geral: f(x) = 2x + 5, com x em quilômetros."],"result":"Uma entrega de 4 km custa 13 reais. A função é só uma maneira de representar a regra que você já entendeu."}
+  );
+  /* FIM_FUNCOES_BETA */
   if(!Array.isArray(state.practiceSeen))state.practiceSeen=[];
   if(!state.practiceStats||typeof state.practiceStats!=='object')state.practiceStats={attempted:0,correct:0};
 
