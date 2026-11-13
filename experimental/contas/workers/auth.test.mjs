@@ -75,7 +75,7 @@ test('origens, CSRF, conteúdo, tamanho, rotas e configuração',async t=>{
  assert.equal((await f.request('/api/login/request',{email:owner},{headers:{'Content-Type':'text/plain'}})).status,415);
  assert.equal((await f.request('/api/login/request',[])).status,400);
  assert.equal((await f.request('/api/login/request',{email:'x'.repeat(1100)})).status,413);
- assert.equal((await f.request('/api/progress',{backup:{}})).status,404);
+ assert.equal((await f.request('/api/progress',{backup:{}})).status,405); // rota existe, POST permanece proibido
  assert.equal((await f.request('/api/me?user_id=other',null,{method:'GET'})).status,403);
  const r=await f.handle(new Request(origin+'/'),f.env);assert.equal(r.status,200);assert.ok(r.headers.get('Content-Security-Policy').includes("frame-ancestors 'none'"));assert.equal(r.headers.get('Cache-Control'),'no-store');assert.ok(!(await r.text()).includes('localStorage'));
  f.env.AUTH_SECRET='short';assert.equal((await f.issue()).status,503);

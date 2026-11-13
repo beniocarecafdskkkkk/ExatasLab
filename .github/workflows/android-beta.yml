@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - desenvolvimento/exataslab-4-0
+      - desenvolvimento/contas-progresso-seguro
     paths:
       - "android/**"
       - ".github/workflows/android-beta.yml"
       - "index.html"
       - "*.js"
+      - "*.mjs"
       - "manifest.webmanifest"
       - "icons/**"
   workflow_dispatch:
@@ -59,6 +61,8 @@ jobs:
           sources = [
               "index.html",
               "manifest.webmanifest",
+              "account-client.mjs",
+              "account-ui.mjs",
               "reading-evolution.js",
               "pedagogia-graficos.js",
               "curriculo-complementar.js",
@@ -92,7 +96,7 @@ jobs:
       - name: Verificar integridade do pacote
         run: |
           python3 android/verify_bundle.py
-          for file in android/app/src/main/assets/*.js; do
+          for file in android/app/src/main/assets/*.js android/app/src/main/assets/*.mjs; do
             node --check "$file"
           done
 

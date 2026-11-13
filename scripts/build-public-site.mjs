@@ -13,6 +13,7 @@ const marketing = [
 ];
 const app = [
   'index.html', 'sw.js', 'manifest.webmanifest', 'icons/icon.svg',
+  'account-client.mjs', 'account-ui.mjs',
   'reading-evolution.js', 'pedagogia-graficos.js',
   'curriculo-complementar.js', 'desafios-4.js',
   'jornadas-literarias-4.js', 'integracao-4.js', 'navegacao-4.js', 'estudo-4.js', 'sabedoria-4.js'

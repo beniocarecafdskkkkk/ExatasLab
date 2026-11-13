@@ -4,6 +4,7 @@
   "compatibility_date": "2026-07-30",
   "workers_dev": true,
   "preview_urls": false,
+  "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": false },
   "vars": {
     "APP_ORIGIN": "https://exataslab-auth-piloto.SEUSUBDOMINIO.workers.dev",

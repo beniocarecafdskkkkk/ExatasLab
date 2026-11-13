@@ -1,0 +1,35 @@
+{
+  "name": "exataslab-contas-preview",
+  "main": "./experimental/contas/workers/app-router.mjs",
+  "compatibility_date": "2026-10-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api",
+      "/api/*"
+    ]
+  },
+  "vars": {
+    "APP_ORIGIN": "https://exataslab-contas-preview.kauanatanael673.workers.dev",
+    "EMAIL_ENABLED": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "exataslab-auth-piloto-db",
+      "database_id": "SUBSTITUIR-PELO-UUID-DO-BANCO-NOVO",
+      "migrations_dir": "./experimental/contas/workers/migrations"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "17 3 * * *"
+    ]
+  }
+}

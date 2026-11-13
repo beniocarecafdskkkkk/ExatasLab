@@ -42,7 +42,7 @@ protegida por segredos do GitHub, com política de armazenamento/recuperação.
 - A PWA registra um service worker na web, mas essa etapa é desativada somente na
   cópia empacotada para Android. O WebViewAssetLoader entrega os arquivos internos.
 - Os serviços externos de KaTeX e fontes ainda precisam de testes em redes móveis.
-- Não há autenticação, sincronização, pagamentos ou duelos online nesta versão.
+- O APK de teste pode incluir o módulo visual de contas, porém a autenticação e a sincronização permanecem **desativadas** para a origem local `appassets.androidplatform.net`. O backup JSON local continua disponível. Não há pagamentos ou duelos online nesta versão.
 - O app não está pronto para distribuição pública irrestrita: validar desempenho,
   fluxo de backups, acessibilidade, comportamento offline e segurança em aparelhos reais.
 - O código Java usa uma interface JavaScript restrita à função de salvar backups.

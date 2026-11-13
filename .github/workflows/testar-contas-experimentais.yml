@@ -1,0 +1,72 @@
+name: Testes experimentais de contas
+on:
+  push:
+    branches:
+      - desenvolvimento/contas-progresso-seguro
+    paths:
+      - '.github/workflows/testar-contas-experimentais.yml'
+      - 'experimental/contas/workers/**'
+      - 'account-client.mjs'
+      - 'account-client.test.mjs'
+      - 'account-ui.mjs'
+      - 'index.html'
+      - 'sw.js'
+      - 'scripts/build-public-site.mjs'
+      - 'app-router.test.mjs'
+      - 'wrangler.contas-preview.example.jsonc'
+      - 'scripts/validate-contas-preview.mjs'
+      - 'scripts/validate-contas-preview.test.mjs'
+  pull_request:
+    branches:
+      - desenvolvimento/exataslab-4-0
+    paths:
+      - '.github/workflows/testar-contas-experimentais.yml'
+      - 'experimental/contas/workers/**'
+      - 'account-client.mjs'
+      - 'account-client.test.mjs'
+      - 'account-ui.mjs'
+      - 'index.html'
+      - 'sw.js'
+      - 'scripts/build-public-site.mjs'
+      - 'app-router.test.mjs'
+      - 'wrangler.contas-preview.example.jsonc'
+      - 'scripts/validate-contas-preview.mjs'
+      - 'scripts/validate-contas-preview.test.mjs'
+permissions:
+  contents: read
+jobs:
+  validar:
+    name: Testes sem deploy e sem segredos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: experimental/contas/workers/package-lock.json
+      - name: Testes unitários do cliente web
+        run: |
+          node --check account-client.mjs
+          node --check account-ui.mjs
+          node --test account-client.test.mjs
+          node --test sw-accounts.test.mjs
+          node --test app-router.test.mjs
+          node --test scripts/validate-contas-preview.test.mjs
+      - name: Instalar dependências do Worker
+        working-directory: experimental/contas/workers
+        run: npm ci
+      - name: Testar Worker + D1 local (Miniflare)
+        working-directory: experimental/contas/workers
+        run: |
+          npm run check
+          npm test
+      - name: Montar site web localmente, sem publicar
+        run: node scripts/build-public-site.mjs
+      - name: Empacotar preview Cloudflare sem deploy nem credenciais
+        run: |
+          node scripts/validate-contas-preview.mjs --write-dry-run
+          WRANGLER_SEND_METRICS=false ./experimental/contas/workers/node_modules/.bin/wrangler deploy --dry-run --config wrangler.contas-preview.dry-run.jsonc --outdir /tmp/exataslab-contas-preview-bundle

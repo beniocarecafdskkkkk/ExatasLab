@@ -1,0 +1,22 @@
+# Gerados localmente / testes
+/dist/
+/dist-preview-check/
+/node_modules/
+**/node_modules/
+.wrangler/
+**/.wrangler/
+wrangler.contas-preview.dry-run.jsonc
+wrangler.contas-preview.jsonc
+experimental/contas/workers/wrangler.jsonc
+
+# Credenciais: jamais versionar segredos ou assinatura de APK
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+**/.dev.vars
+**/.dev.vars.*
+*.pem
+*.keystore
+*.jks
